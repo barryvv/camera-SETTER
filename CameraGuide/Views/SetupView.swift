@@ -59,21 +59,21 @@ struct SetupView: View {
         }
     }
 
-    private func variantPicker(_ scene: Scene) -> some View {
+    private func variantPicker(_ scene: ShootingScene) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(store.text(UICopy.sectionVariant))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Theme.muted)
             Picker(store.text(UICopy.sectionVariant), selection: variantBinding(scene)) {
                 ForEach(scene.variants) { variant in
-                    Text(variant.name.resolved(store.language)).tag(Optional(variant.id))
+                    Text(variant.name.resolved(store.language)).tag(Optional<String>.some(variant.id))
                 }
             }
             .pickerStyle(.segmented)
         }
     }
 
-    private func variantBinding(_ scene: Scene) -> Binding<String?> {
+    private func variantBinding(_ scene: ShootingScene) -> Binding<String?> {
         Binding(
             get: { draft.variantID ?? scene.variants.first?.id },
             set: { newValue in

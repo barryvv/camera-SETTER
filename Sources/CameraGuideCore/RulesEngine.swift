@@ -444,7 +444,7 @@ public struct RulesEngine: Sendable {
 
     // MARK: - Assemble
 
-    private func assemble(scene: Scene, variant: SceneVariant?, shot: Shot) -> Recommendation {
+    private func assemble(scene: ShootingScene, variant: SceneVariant?, shot: Shot) -> Recommendation {
         let achieved = ExposureMath.meteredEV(
             aperture: shot.result.aperture,
             shutter: shot.result.shutter,

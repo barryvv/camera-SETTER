@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Conditions
 
-public enum LightCondition: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum LightCondition: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case harshNoon
     case brightDay
     case goldenHour
@@ -45,7 +45,7 @@ public enum LightCondition: String, Codable, CaseIterable, Identifiable, Sendabl
     }
 }
 
-public enum Weather: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum Weather: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case clear
     case cloudy
     case rain
@@ -55,7 +55,7 @@ public enum Weather: String, Codable, CaseIterable, Identifiable, Sendable {
     public var id: String { rawValue }
 }
 
-public enum SubjectMotion: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum SubjectMotion: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case still
     case slow
     case fast
@@ -63,14 +63,14 @@ public enum SubjectMotion: String, Codable, CaseIterable, Identifiable, Sendable
     public var id: String { rawValue }
 }
 
-public enum CameraSupport: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum CameraSupport: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case handheld
     case tripod
 
     public var id: String { rawValue }
 }
 
-public enum SensorFormat: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum SensorFormat: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case fullFrame
     case apsc
     case m43
@@ -139,7 +139,7 @@ public enum SensorFormat: String, Codable, CaseIterable, Identifiable, Sendable 
     }
 }
 
-public enum Stabilization: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum Stabilization: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case off
     case optical
     case ibis
@@ -157,7 +157,7 @@ public enum Stabilization: String, Codable, CaseIterable, Identifiable, Sendable
     }
 }
 
-public enum ShootingMode: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum ShootingMode: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case manual
     case aperture
     case shutter
@@ -689,7 +689,7 @@ extension LocalizedText: Codable {
     }
 }
 
-public enum SceneCategory: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum SceneCategory: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case nature
     case people
     case places
@@ -729,7 +729,8 @@ public struct SceneVariant: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-public struct Scene: Codable, Equatable, Identifiable, Sendable {
+/// Named `ShootingScene` so it does not collide with `SwiftUI.Scene`.
+public struct ShootingScene: Codable, Equatable, Identifiable, Sendable {
     public var id: String
     public var symbol: String
     public var category: SceneCategory
@@ -844,15 +845,15 @@ public struct SearchPreset: Codable, Equatable, Identifiable, Sendable {
 }
 
 public struct SceneCatalog: Codable, Equatable, Sendable {
-    public var scenes: [Scene]
+    public var scenes: [ShootingScene]
     public var presets: [SearchPreset]
 
-    public init(scenes: [Scene], presets: [SearchPreset]) {
+    public init(scenes: [ShootingScene], presets: [SearchPreset]) {
         self.scenes = scenes
         self.presets = presets
     }
 
-    public func scene(id: String) -> Scene? {
+    public func scene(id: String) -> ShootingScene? {
         scenes.first { $0.id == id }
     }
 
@@ -860,14 +861,14 @@ public struct SceneCatalog: Codable, Equatable, Sendable {
         presets.first { $0.id == id }
     }
 
-    public func scenes(in category: SceneCategory) -> [Scene] {
+    public func scenes(in category: SceneCategory) -> [ShootingScene] {
         scenes.filter { $0.category == category }
     }
 }
 
 // MARK: - Recommendation
 
-public enum ParameterGroup: String, Codable, CaseIterable, Sendable {
+public enum ParameterGroup: String, Codable, CaseIterable, Hashable, Sendable {
     case exposure
     case focus
     case capture
@@ -921,7 +922,7 @@ public struct ExposureSetting: Equatable, Hashable, Sendable {
     }
 }
 
-public enum ExposureParameter: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum ExposureParameter: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case aperture
     case shutter
     case iso

@@ -48,7 +48,7 @@ swift run cameraguide-demo
 
 ## 目录
 
-- `Sources/CameraGuideCore/` 模型、曝光计算、规则引擎、搜索、场景 JSON。
+- `Sources/CameraGuideCore/` 模型、曝光计算、规则引擎、搜索、场景 JSON。场景类型叫 `ShootingScene`，避免和 SwiftUI 的 `Scene` 重名。
 - `Tests/CameraGuideCoreTests/` 单元测试。
 - `Sources/cameraguide-demo/` 命令行打印几组推荐，用来核对数字。
 - `CameraGuide/` SwiftUI 界面。

@@ -4,7 +4,7 @@ import SwiftUI
 struct CameraGuideApp: App {
     @State private var store = GuideStore()
 
-    var body: some Scene {
+    var body: some SwiftUI.Scene {
         WindowGroup {
             HomeView()
                 .environment(store)

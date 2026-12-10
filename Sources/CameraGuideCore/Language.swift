@@ -2,7 +2,7 @@ import Foundation
 
 /// UI language. Scene names and engine sentences both carry Chinese and English
 /// so another locale can be added by extending `Loc` rather than hunting through views.
-public enum Language: String, Codable, CaseIterable, Identifiable, Sendable {
+public enum Language: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case zhHans = "zh-Hans"
     case en
 
