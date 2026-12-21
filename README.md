@@ -33,6 +33,18 @@
 
 首页选场景，调条件，点「查看推荐参数」。搜索框可以输入「逆光人像」或 `xingkong`。右上角「器材」会记住画幅和防抖硬件。
 
+## 在手机浏览器里用
+
+`web/` 是同一套规则的手机版，用浏览器打开即可，不用装 Xcode，也不会拍照。首页、条件、推荐参数和手动微调都在。数字和 Swift 引擎对齐，可用 `node scripts/check-web-engine.mjs` 核对。
+
+本地预览：
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+改完 `catalog.json` 之后，把同一份文件复制到 `web/catalog.json`，手机版才会跟上。用 Safari 打开发布后的页面，可以通过「添加到主屏幕」留在手机上。
+
 ## 怎么跑测试和命令行预览
 
 引擎是纯 Swift，不依赖 UIKit，在 macOS 或 Linux 上都能测。
@@ -53,6 +65,7 @@ swift run cameraguide-demo
 - `Sources/cameraguide-demo/` 命令行打印几组推荐，用来核对数字。
 - `CameraGuide/` SwiftUI 界面。
 - `CameraGuide.xcodeproj` iOS 17 应用工程，本地依赖上面的包。
+- `web/` 手机浏览器版。`scripts/check-web-engine.mjs` 用场景目录核对它和 Swift 测试同一组数字。
 
 ## 加一个场景
 

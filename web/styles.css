@@ -1,0 +1,157 @@
+:root {
+  --bg: #111310;
+  --card: #20221d;
+  --card-2: #2a2c26;
+  --line: #3a3c34;
+  --ink: #f3eee0;
+  --muted: #a7a290;
+  --amber: #e3a852;
+  --amber-ink: #2a2112;
+  --danger: #e07a62;
+  --ok: #b7c48a;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+  color-scheme: dark;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { min-height: 100dvh; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+#app { max-width: 480px; margin: 0 auto; min-height: 100dvh; padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom)); }
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0 8px;
+}
+.mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1.5px solid var(--amber);
+  display: grid; place-items: center;
+  flex: none;
+}
+.mark span { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--amber); }
+h1 { font-size: 28px; line-height: 1; margin: 0; font-weight: 600; letter-spacing: 0.04em; }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+.grow { flex: 1; }
+.ghost, .chip, .primary, .icon-btn, .step {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+}
+.icon-btn, .ghost {
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-size: 13px;
+}
+.icon-btn { min-width: 44px; }
+.search {
+  width: 100%;
+  margin: 12px 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-size: 16px;
+}
+.search:focus { outline: 2px solid var(--amber); border-color: transparent; }
+.lead, .hint, .reason, .delta, .warn, .tip { font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+.lead { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+.section { margin: 18px 0 8px; color: var(--amber); font-size: 13px; letter-spacing: 0.12em; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card, .hit, .param, .sheet {
+  background: var(--card);
+  border-radius: 16px;
+  border: 1px solid transparent;
+}
+.card, .hit {
+  text-align: left;
+  padding: 14px;
+  width: 100%;
+}
+.card strong, .hit strong { display: block; font-size: 16px; }
+.card span, .hit span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+.glyph { color: var(--amber); font-size: 18px; font-family: "Avenir Next", "PingFang SC", sans-serif; }
+.hits { display: flex; flex-direction: column; gap: 8px; }
+.empty { color: var(--muted); font-size: 14px; }
+
+.back { background: none; border: 0; color: var(--amber); padding: 16px 0 0; font-size: 15px; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+h2 { margin: 6px 0 4px; font-size: 26px; font-weight: 600; }
+.summary { color: var(--muted); margin: 0 0 14px; font-size: 14px; line-height: 1.45; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+label.field { display: block; margin: 14px 0 6px; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 40px; padding: 0 12px; font-size: 14px; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+.chip.on { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+.focal { display: flex; align-items: center; gap: 12px; }
+.focal input { flex: 1; accent-color: var(--amber); }
+.focal b { min-width: 72px; text-align: right; font-variant-numeric: tabular-nums; }
+.primary {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 52px;
+  background: var(--amber);
+  color: var(--amber-ink);
+  border: 0;
+  font-size: 17px;
+  font-weight: 600;
+  font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+.sticky {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 20%);
+}
+
+.lcd {
+  display: grid;
+  grid-template-columns: 0.7fr 1fr 1fr 1.1fr;
+  gap: 4px;
+  background: #181a15;
+  border: 1px solid #3c4034;
+  border-radius: 18px;
+  padding: 14px 8px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.lcd small { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+.lcd b { display: block; margin-top: 4px; color: var(--amber); font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.lcd .mode { font-size: 28px; }
+.why { margin: 14px 0 6px; font-size: 13px; letter-spacing: 0.14em; color: var(--amber); }
+.param { padding: 12px 14px; margin-bottom: 8px; }
+.param .row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.param .row span { color: var(--muted); font-size: 13px; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+.param .row b { font-weight: 600; text-align: right; }
+.reason, .tip { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 6px 0 0; }
+.tip { margin: 0 0 8px; }
+.warn { color: var(--danger); font-size: 13px; line-height: 1.45; margin: 0 0 8px; }
+.delta { color: var(--ok); font-size: 14px; margin: 8px 0; }
+.adjust { margin-top: 8px; }
+.dial { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.dial span { min-width: 42px; color: var(--muted); font-size: 13px; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+.step { min-width: 72px; min-height: 40px; }
+.toggle { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 14px; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+select.plain { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+
+.sheet-back {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+  width: min(480px, 100%);
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--shadow);
+}
+.sheet h3 { margin: 0 0 8px; }
+.sheet p { color: var(--muted); font-size: 13px; line-height: 1.5; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
+
+@media (min-width: 800px) {
+  body { background: #0c0d0b; }
+  #app { background: var(--bg); box-shadow: var(--shadow); }
+}
