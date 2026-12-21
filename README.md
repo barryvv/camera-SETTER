@@ -43,7 +43,7 @@
 python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-改完 `catalog.json` 之后，把同一份文件复制到 `web/catalog.json`，手机版才会跟上。用 Safari 打开发布后的页面，可以通过「添加到主屏幕」留在手机上。
+改完 `catalog.json` 之后，把同一份文件复制到 `web/catalog.json`，手机版才会跟上。仓库公开后，GitHub Pages 会把这个目录发布到 `https://barryvv.github.io/camera-SETTER/`。用 Safari 打开，可以通过「添加到主屏幕」留在手机上。页面是公开的，和仓库一样。
 
 ## 怎么跑测试和命令行预览
 
