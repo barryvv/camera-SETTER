@@ -1,0 +1,747 @@
+{
+  "scenes": [
+    {
+      "id": "birds",
+      "symbol": "bird",
+      "category": "nature",
+      "name": {"zh-Hans": "拍鸟", "en": "Birds"},
+      "summary": {"zh-Hans": "飞鸟靠快门，栖鸟可以稍慢，焦点始终在眼睛。", "en": "Flight is a shutter-speed problem. A perched bird can be slower. Focus stays on the eye."},
+      "keywords": ["拍鸟", "鸟", "鸟类", "飞鸟", "打鸟", "鸟类摄影"],
+      "pinyin": ["painiao", "niao", "niaolei", "feiniao", "daniao"],
+      "defaults": {
+        "light": "brightDay",
+        "weather": "clear",
+        "motion": "fast",
+        "support": "handheld",
+        "focalLength": 400,
+        "maxAperture": 5.6,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "action",
+        "aperture": "nearWideOpen",
+        "motion": {
+          "still": {"seconds": 0.002, "referenceFocal": 400, "longest": 0.0025, "shortest": 0.001},
+          "slow": {"seconds": 0.0015625, "referenceFocal": 400, "longest": 0.0025, "shortest": 0.0005},
+          "fast": {"seconds": 0.0004, "referenceFocal": 400, "longest": 0.000625, "shortest": 0.00025}
+        },
+        "backlightStops": 1.0,
+        "whiteBalance": "preserveSceneColor",
+        "focusMode": "afC",
+        "focusArea": "wide",
+        "subjectDetection": "animalEye",
+        "drive": "highBurst",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "off"
+      },
+      "variants": [
+        {
+          "id": "flight",
+          "name": {"zh-Hans": "飞鸟", "en": "In flight"},
+          "summary": {"zh-Hans": "翅膀展开的那一两帧，用高速连拍去碰。", "en": "The open wing lives in one or two frames. Burst for it."},
+          "keywords": ["飞鸟", "飞行", "打鸟"],
+          "pinyin": ["feiniao", "feixing"],
+          "defaults": {"motion": "fast", "focalLength": 400},
+          "profile": {"focusArea": "wide", "drive": "highBurst"},
+          "tips": [
+            {"zh-Hans": "背景尽量干净，鸟和背景拉开距离，羽缘才会出来。", "en": "Keep the background clean and far behind the bird so the feather edge separates."}
+          ]
+        },
+        {
+          "id": "perched",
+          "name": {"zh-Hans": "栖息", "en": "Perched"},
+          "summary": {"zh-Hans": "停在枝上，仍会突然转头或理羽。", "en": "On a branch, until the head turns."},
+          "keywords": ["栖鸟", "栖息", "停栖", "树上的鸟"],
+          "pinyin": ["qiniao", "qixi", "tingqi"],
+          "defaults": {"motion": "slow", "focalLength": 400},
+          "profile": {"focusArea": "zone", "drive": "lowBurst"},
+          "tips": [
+            {"zh-Hans": "对在眼睛上，用短连拍抓住转头，不必全程高速连拍。", "en": "Focus on the eye and use a short burst for the head turn."}
+          ]
+        }
+      ],
+      "tips": [
+        {"zh-Hans": "预对焦在鸟可能经过的平面上，半按或背键对焦随时修正。", "en": "Prefocus on the plane the bird will cross, and keep correcting with back-button or half-press AF."}
+      ]
+    },
+    {
+      "id": "wildlife",
+      "symbol": "pawprint",
+      "category": "nature",
+      "name": {"zh-Hans": "野生动物", "en": "Wildlife"},
+      "summary": {"zh-Hans": "清晨和黄昏动物最活跃。先保证快门，再谈裁切。", "en": "Animals are busiest at the edges of the day. Shutter first, crop second."},
+      "keywords": ["野生动物", "动物", "兽", "哺乳动物"],
+      "pinyin": ["yeshengdongwu", "dongwu", "shou"],
+      "defaults": {
+        "light": "goldenHour",
+        "weather": "clear",
+        "motion": "slow",
+        "support": "handheld",
+        "focalLength": 300,
+        "maxAperture": 4,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "action",
+        "aperture": "nearWideOpen",
+        "motion": {
+          "still": {"seconds": 0.004, "referenceFocal": 300, "longest": 0.005, "shortest": 0.001},
+          "slow": {"seconds": 0.002, "referenceFocal": 300, "longest": 0.003125, "shortest": 0.0005},
+          "fast": {"seconds": 0.000625, "referenceFocal": 300, "longest": 0.001, "shortest": 0.00025}
+        },
+        "backlightStops": 1.0,
+        "whiteBalance": "preserveSceneColor",
+        "focusMode": "afC",
+        "focusArea": "zone",
+        "subjectDetection": "animalEye",
+        "drive": "highBurst",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "off"
+      },
+      "variants": [],
+      "tips": [
+        {"zh-Hans": "眼睛对实比毛发边缘更重要。动物突然加速时，把主体动态改成「快速」。", "en": "A sharp eye matters more than the edge of the fur. If the animal breaks into a run, set motion to fast."}
+      ]
+    },
+    {
+      "id": "wedding",
+      "symbol": "heart",
+      "category": "people",
+      "name": {"zh-Hans": "婚礼", "en": "Wedding"},
+      "summary": {"zh-Hans": "仪式要安静，宴会要高感，肖像要景深。", "en": "Quiet at the ceremony, high ISO at the reception, depth of field for the portrait."},
+      "keywords": ["婚礼", "婚纱", "典礼", "跟拍"],
+      "pinyin": ["hunli", "hunsha", "dianli", "genpai"],
+      "defaults": {
+        "light": "indoorBright",
+        "weather": "clear",
+        "motion": "slow",
+        "support": "handheld",
+        "focalLength": 50,
+        "maxAperture": 1.8,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "aperturePriority",
+        "aperture": {"type": "moderate", "f": 2.8},
+        "motion": {
+          "still": {"seconds": 0.005, "referenceFocal": 50, "longest": 0.00625, "shortest": 0.0025},
+          "slow": {"seconds": 0.005, "referenceFocal": 50, "longest": 0.00625, "shortest": 0.002},
+          "fast": {"seconds": 0.002, "referenceFocal": 50, "longest": 0.0025, "shortest": 0.0005}
+        },
+        "backlightStops": 1.0,
+        "whiteBalance": "autoMixed",
+        "focusMode": "afC",
+        "focusArea": "zone",
+        "subjectDetection": "humanEye",
+        "drive": "lowBurst",
+        "metering": "evaluative",
+        "fileFormat": "rawPlusJPEG",
+        "timer": "off"
+      },
+      "variants": [
+        {
+          "id": "ceremony",
+          "name": {"zh-Hans": "仪式", "en": "Ceremony"},
+          "summary": {"zh-Hans": "不挡视线，静音，表情优先于连拍。", "en": "Stay out of the sightline. Silent shutter. Expressions over volume."},
+          "keywords": ["仪式", "典礼", "交换戒指"],
+          "pinyin": ["yishi", "dianli"],
+          "defaults": {"light": "indoorBright", "focalLength": 50, "maxAperture": 1.8, "motion": "slow", "support": "handheld"},
+          "profile": {"aperture": {"type": "moderate", "f": 2.8}, "drive": "lowBurst"},
+          "tips": [
+            {"zh-Hans": "用静音快门。白纱可再加 +0.3 到 +0.7 曝光补偿。", "en": "Use the silent shutter. A white dress can take another +0.3 to +0.7."}
+          ]
+        },
+        {
+          "id": "reception",
+          "name": {"zh-Hans": "宴会", "en": "Reception"},
+          "summary": {"zh-Hans": "室内昏暗、人在走动，光圈打开，ISO 跟上。", "en": "Dim room, people moving. Open the lens and let ISO follow."},
+          "keywords": ["宴会", "室内婚礼", "婚礼跟拍", "敬酒"],
+          "pinyin": ["yanhui", "shineihunli"],
+          "defaults": {"light": "indoorDim", "focalLength": 35, "maxAperture": 1.8, "motion": "slow"},
+          "profile": {"aperture": {"type": "shallow", "f": 1.8}, "drive": "lowBurst", "whiteBalance": "tungstenOrAuto"},
+          "tips": [
+            {"zh-Hans": "混合光源不要在机内死磕白平衡，RAW 里统一。", "en": "Do not fight mixed light in camera. Match it in RAW."}
+          ]
+        },
+        {
+          "id": "portrait",
+          "name": {"zh-Hans": "肖像", "en": "Portrait"},
+          "summary": {"zh-Hans": "新人肖像，景深和眼神比抓拍更重要。", "en": "A portrait of the couple. Depth of field and the eyes matter more than the grab."},
+          "keywords": ["婚礼肖像", "新人", "婚纱照"],
+          "pinyin": ["hunlixiaoxiang", "xinren"],
+          "defaults": {"light": "goldenHour", "focalLength": 85, "maxAperture": 1.8, "motion": "still", "support": "handheld"},
+          "profile": {"aperture": {"type": "shallow", "f": 2}, "drive": "single", "whiteBalance": "preserveSceneColor", "focusArea": "single"},
+          "tips": [
+            {"zh-Hans": "对靠近镜头的那只眼睛。两个人都要实，收到 f/4。", "en": "Focus the eye closer to the camera. If both people must be sharp, stop down to f/4."}
+          ]
+        }
+      ],
+      "tips": []
+    },
+    {
+      "id": "landscape",
+      "symbol": "mountain.2",
+      "category": "places",
+      "name": {"zh-Hans": "风景", "en": "Landscape"},
+      "summary": {"zh-Hans": "景深和低感优先。脚架让快门自由。", "en": "Depth of field and low ISO come first. A tripod frees the shutter."},
+      "keywords": ["风景", "风光", "山水", "自然风光"],
+      "pinyin": ["fengjing", "fengguang", "shanshui"],
+      "defaults": {
+        "light": "goldenHour",
+        "weather": "clear",
+        "motion": "still",
+        "support": "tripod",
+        "focalLength": 24,
+        "maxAperture": 4,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "tripodStill",
+        "aperture": "deep",
+        "motion": {
+          "slow": {"seconds": 0.008, "referenceFocal": 24, "longest": 0.0167, "shortest": 0.002},
+          "fast": {"seconds": 0.004, "referenceFocal": 50, "longest": 0.008, "shortest": 0.001}
+        },
+        "backlightStops": 0.3,
+        "whiteBalance": "preserveSceneColor",
+        "focusMode": "afS",
+        "focusArea": "single",
+        "subjectDetection": "off",
+        "drive": "single",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "seconds2"
+      },
+      "variants": [],
+      "tips": [
+        {"zh-Hans": "想要丝滑的水：脚架、ISO 100、快门 1/4″ 到 2″。白天太亮就加 ND，而不是收到 f/22。", "en": "For silky water: tripod, ISO 100, shutter 1/4s to 2s. If the day is too bright, add ND instead of stopping to f/22."}
+      ]
+    },
+    {
+      "id": "street",
+      "symbol": "figure.walk",
+      "category": "places",
+      "name": {"zh-Hans": "街拍", "en": "Street"},
+      "summary": {"zh-Hans": "人在走。要么用 f/8 把一条街拍清楚，要么用大光圈只留一个人。", "en": "People are walking. Either f/8 keeps the street, or a wide aperture keeps one person."},
+      "keywords": ["街拍", "街头", "街道", "扫街"],
+      "pinyin": ["jiepai", "jietou", "jiedao", "saojie"],
+      "defaults": {
+        "light": "brightDay",
+        "weather": "clear",
+        "motion": "slow",
+        "support": "handheld",
+        "focalLength": 35,
+        "maxAperture": 2,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "aperturePriority",
+        "aperture": {"type": "moderate", "f": 8},
+        "motion": {
+          "still": {"seconds": 0.004, "referenceFocal": 35, "longest": 0.004, "shortest": 0.002},
+          "slow": {"seconds": 0.004, "referenceFocal": 35, "longest": 0.004, "shortest": 0.001},
+          "fast": {"seconds": 0.001, "referenceFocal": 35, "longest": 0.00125, "shortest": 0.00025}
+        },
+        "backlightStops": 0.7,
+        "whiteBalance": "preserveSceneColor",
+        "focusMode": "afC",
+        "focusArea": "zone",
+        "subjectDetection": "humanEye",
+        "drive": "single",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "off"
+      },
+      "variants": [
+        {
+          "id": "context",
+          "name": {"zh-Hans": "环境", "en": "Context"},
+          "summary": {"zh-Hans": "人和街道都留在画面里。", "en": "Keep the person and the street."},
+          "keywords": ["环境人像", "街头环境"],
+          "pinyin": ["huanjing"],
+          "defaults": {"focalLength": 35, "motion": "slow"},
+          "profile": {"aperture": {"type": "moderate", "f": 8}},
+          "tips": []
+        },
+        {
+          "id": "shallow",
+          "name": {"zh-Hans": "浅景深", "en": "Shallow"},
+          "summary": {"zh-Hans": "只留一个人，背景化开。", "en": "One person, background melted."},
+          "keywords": ["大光圈街拍", "浅景深"],
+          "pinyin": ["daguanjing"],
+          "defaults": {"focalLength": 35, "maxAperture": 2, "motion": "slow"},
+          "profile": {"aperture": {"type": "shallow", "f": 2}, "focusArea": "single"},
+          "tips": [
+            {"zh-Hans": "焦点在眼睛或靠近你的肩膀。f/2 的景深很薄，不要对到背景招牌上。", "en": "Focus the eye or the near shoulder. At f/2 the plane is thin; do not land on a sign behind them."}
+          ]
+        }
+      ],
+      "tips": [
+        {"zh-Hans": "走路的人至少 1/250。夜路把光线改成「夜晚」。", "en": "A walking person wants at least 1/250. For a night walk, set the light to night."}
+      ]
+    },
+    {
+      "id": "indoor",
+      "symbol": "house",
+      "category": "detail",
+      "name": {"zh-Hans": "室内", "en": "Indoor"},
+      "summary": {"zh-Hans": "光不够时先开大光圈，再提高 ISO，最后才放慢快门。", "en": "When the room is dim: open the lens, then raise ISO, and only then slow the shutter."},
+      "keywords": ["室内", "室内拍摄", "暗光", "屋子"],
+      "pinyin": ["shinei", "anguang", "wuzi"],
+      "defaults": {
+        "light": "indoorDim",
+        "weather": "clear",
+        "motion": "slow",
+        "support": "handheld",
+        "focalLength": 35,
+        "maxAperture": 1.8,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "aperturePriority",
+        "aperture": {"type": "shallow", "f": 2},
+        "motion": {
+          "still": {"seconds": 0.008, "referenceFocal": 35, "longest": 0.01, "shortest": 0.004},
+          "slow": {"seconds": 0.008, "referenceFocal": 35, "longest": 0.0125, "shortest": 0.0025},
+          "fast": {"seconds": 0.002, "referenceFocal": 35, "longest": 0.0025, "shortest": 0.0005}
+        },
+        "backlightStops": 1.0,
+        "whiteBalance": "tungstenOrAuto",
+        "focusMode": "afC",
+        "focusArea": "zone",
+        "subjectDetection": "humanEye",
+        "drive": "single",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "off"
+      },
+      "variants": [],
+      "tips": [
+        {"zh-Hans": "能靠近窗户就靠近窗户。拍静物时把对焦改成单次，对在主体前缘。", "en": "Move toward a window when you can. For a still object, switch to single AF and focus the near edge."}
+      ]
+    },
+    {
+      "id": "night",
+      "symbol": "moon.stars",
+      "category": "places",
+      "name": {"zh-Hans": "夜景与星空", "en": "Night and stars"},
+      "summary": {"zh-Hans": "城市夜景、银河和月亮是三种完全不同的曝光。", "en": "A city night, the Milky Way, and the moon are three different exposures."},
+      "keywords": ["夜景", "星空", "夜晚", "夜景摄影"],
+      "pinyin": ["yejing", "xingkong", "yewan"],
+      "defaults": {
+        "light": "night",
+        "weather": "clear",
+        "motion": "still",
+        "support": "tripod",
+        "focalLength": 24,
+        "maxAperture": 1.8,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "tripodStill",
+        "aperture": "deep",
+        "motion": {
+          "slow": {"seconds": 0.004, "referenceFocal": 35, "longest": 0.004, "shortest": 0.001},
+          "fast": {"seconds": 0.001, "referenceFocal": 50, "longest": 0.00125, "shortest": 0.00025}
+        },
+        "backlightStops": 0.3,
+        "whiteBalance": "autoMixed",
+        "focusMode": "afS",
+        "focusArea": "single",
+        "subjectDetection": "off",
+        "drive": "single",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "seconds2"
+      },
+      "variants": [
+        {
+          "id": "city",
+          "name": {"zh-Hans": "城市夜景", "en": "City night"},
+          "summary": {"zh-Hans": "路灯和橱窗已经是光源。脚架上用低感。", "en": "Streetlights and windows are the light. On a tripod, stay at low ISO."},
+          "keywords": ["城市夜景", "夜景", "灯光"],
+          "pinyin": ["chengshiyejing", "yejing"],
+          "defaults": {"light": "night", "focalLength": 24, "maxAperture": 1.8, "support": "tripod", "motion": "still"},
+          "profile": {"policy": "tripodStill", "aperture": "deep", "whiteBalance": "autoMixed"},
+          "tips": [
+            {"zh-Hans": "高楼的灯容易过曝。看高光，必要时减 0.3 到 0.7 档。", "en": "Building lights clip easily. Watch the highlights and take 0.3 to 0.7 stops away if you need to."}
+          ]
+        },
+        {
+          "id": "astro",
+          "name": {"zh-Hans": "星空", "en": "Stars"},
+          "summary": {"zh-Hans": "无月银河：大光圈、400 法则、ISO 放到该放的地方。", "en": "A moonless Milky Way: wide aperture, the 400 rule, and as much ISO as that requires."},
+          "keywords": ["星空", "银河", "星野", "天文", "星轨"],
+          "pinyin": ["xingkong", "yinhe", "xingye", "tianwen"],
+          "defaults": {"light": "darkSky", "focalLength": 20, "maxAperture": 1.8, "support": "tripod", "motion": "still", "stabilization": "off"},
+          "profile": {
+            "policy": "astro",
+            "aperture": "nearWideOpen",
+            "backlightStops": 0,
+            "whiteBalance": "daylight",
+            "focusMode": "manual",
+            "focusArea": "center",
+            "subjectDetection": "off",
+            "metering": "manual",
+            "timer": "seconds2",
+            "drive": "single"
+          },
+          "tips": [
+            {"zh-Hans": "先对无限远附近的亮星，放大确认是点再拍。", "en": "Focus a bright star near infinity and magnify until it is a point."}
+          ]
+        },
+        {
+          "id": "moon",
+          "name": {"zh-Hans": "月亮", "en": "Moon"},
+          "summary": {"zh-Hans": "月面是日光。按月亮十一，不要按夜景。", "en": "The moon's surface is sunlit. Use Looney 11, not a night exposure."},
+          "keywords": ["月亮", "月球", "月面"],
+          "pinyin": ["yueliang", "yueqiu", "yuemian"],
+          "defaults": {"light": "night", "focalLength": 400, "maxAperture": 5.6, "support": "tripod", "motion": "still"},
+          "profile": {
+            "policy": "moon",
+            "aperture": {"type": "fixed", "f": 11},
+            "backlightStops": 0,
+            "whiteBalance": "daylight",
+            "focusMode": "manual",
+            "focusArea": "single",
+            "subjectDetection": "off",
+            "metering": "spot",
+            "drive": "single",
+            "timer": "seconds2"
+          },
+          "tips": [
+            {"zh-Hans": "对焦放大月面的环形山。自动对焦常常会拉风箱。", "en": "Magnify a crater. Autofocus usually hunts."}
+          ]
+        }
+      ],
+      "tips": []
+    },
+    {
+      "id": "portrait",
+      "symbol": "person.crop.rectangle",
+      "category": "people",
+      "name": {"zh-Hans": "人像", "en": "Portrait"},
+      "summary": {"zh-Hans": "眼睛要实，背景要退。黄金时刻别用自动白平衡。", "en": "The eye is sharp, the background steps back. Do not let Auto WB eat golden hour."},
+      "keywords": ["人像", "肖像", "写真", "人物"],
+      "pinyin": ["renxiang", "xiaoxiang", "xiezhen", "renwu"],
+      "defaults": {
+        "light": "goldenHour",
+        "weather": "clear",
+        "motion": "still",
+        "support": "handheld",
+        "focalLength": 85,
+        "maxAperture": 1.8,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "aperturePriority",
+        "aperture": {"type": "shallow", "f": 2},
+        "motion": {
+          "still": {"seconds": 0.00625, "referenceFocal": 85, "longest": 0.008, "shortest": 0.0025},
+          "slow": {"seconds": 0.004, "referenceFocal": 85, "longest": 0.00625, "shortest": 0.00125},
+          "fast": {"seconds": 0.002, "referenceFocal": 85, "longest": 0.0025, "shortest": 0.0005}
+        },
+        "backlightStops": 1.3,
+        "whiteBalance": "preserveSceneColor",
+        "focusMode": "afC",
+        "focusArea": "single",
+        "subjectDetection": "humanEye",
+        "drive": "single",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "off"
+      },
+      "variants": [],
+      "tips": [
+        {"zh-Hans": "半身或头像用 f/2 左右；全身或两个人用 f/2.8 到 f/4，否则后面那个人会糊。", "en": "Head-and-shoulders can live at f/2. A full-length figure or two people wants f/2.8 to f/4, or the far person goes soft."}
+      ]
+    },
+    {
+      "id": "sports",
+      "symbol": "sportscourt",
+      "category": "people",
+      "name": {"zh-Hans": "运动", "en": "Sports"},
+      "summary": {"zh-Hans": "快门先于一切。室内馆把光线改成室内或夜晚。", "en": "Shutter speed first. For a gym or a night game, change the light to indoor or night."},
+      "keywords": ["运动", "体育", "比赛", "球"],
+      "pinyin": ["yundong", "tiyu", "bisai", "qiu"],
+      "defaults": {
+        "light": "brightDay",
+        "weather": "clear",
+        "motion": "fast",
+        "support": "handheld",
+        "focalLength": 200,
+        "maxAperture": 2.8,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "action",
+        "aperture": "nearWideOpen",
+        "motion": {
+          "still": {"seconds": 0.002, "referenceFocal": 200, "longest": 0.0025, "shortest": 0.001},
+          "slow": {"seconds": 0.001, "referenceFocal": 200, "longest": 0.00125, "shortest": 0.0005},
+          "fast": {"seconds": 0.001, "referenceFocal": 200, "longest": 0.00125, "shortest": 0.00025}
+        },
+        "backlightStops": 0.7,
+        "whiteBalance": "preserveSceneColor",
+        "focusMode": "afC",
+        "focusArea": "zone",
+        "subjectDetection": "humanEye",
+        "drive": "highBurst",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "off"
+      },
+      "variants": [],
+      "tips": [
+        {"zh-Hans": "室内或灯光球场：光线改为「室内明亮」或「夜晚」，否则 ISO 会按日光算得过低。", "en": "Indoors or under floodlights, set the light to bright indoor or night. Otherwise ISO is calculated for daylight and comes out too low."}
+      ]
+    },
+    {
+      "id": "food",
+      "symbol": "fork.knife",
+      "category": "detail",
+      "name": {"zh-Hans": "美食", "en": "Food"},
+      "summary": {"zh-Hans": "侧光或窗光，对焦在食物靠近你的那一条边上。", "en": "Side light or a window. Focus the near edge of the dish."},
+      "keywords": ["美食", "食物", "菜", "餐饮"],
+      "pinyin": ["meishi", "shiwu", "cai", "canyin"],
+      "defaults": {
+        "light": "indoorBright",
+        "weather": "clear",
+        "motion": "still",
+        "support": "handheld",
+        "focalLength": 50,
+        "maxAperture": 1.8,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "aperturePriority",
+        "aperture": {"type": "moderate", "f": 3.2},
+        "motion": {
+          "still": {"seconds": 0.0125, "referenceFocal": 50, "longest": 0.0167, "shortest": 0.004},
+          "slow": {"seconds": 0.008, "referenceFocal": 50, "longest": 0.01, "shortest": 0.002},
+          "fast": {"seconds": 0.004, "referenceFocal": 50, "longest": 0.004, "shortest": 0.001}
+        },
+        "backlightStops": 0.7,
+        "whiteBalance": "preserveSceneColor",
+        "focusMode": "afS",
+        "focusArea": "single",
+        "subjectDetection": "off",
+        "drive": "single",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "off"
+      },
+      "variants": [],
+      "tips": [
+        {"zh-Hans": "f/2 往往只实一条边。f/3.2 到 f/4 更适合一盘菜。蒸汽和油光用侧光，不要用顶上的硬闪。", "en": "f/2 often sharpens only one edge. f/3.2 to f/4 suits a whole plate. Use side light for steam and oil, not a hard flash from above."}
+      ]
+    },
+    {
+      "id": "architecture",
+      "symbol": "building.columns",
+      "category": "places",
+      "name": {"zh-Hans": "建筑", "en": "Architecture"},
+      "summary": {"zh-Hans": "垂直线要正，光圈停在锐度最好的一档，而不是最小的一档。", "en": "Keep the verticals straight. Stop down for sharpness, not for the smallest aperture."},
+      "keywords": ["建筑", "建筑物", "城市建筑", "室内建筑"],
+      "pinyin": ["jianzhu", "jianzhuwu"],
+      "defaults": {
+        "light": "goldenHour",
+        "weather": "clear",
+        "motion": "still",
+        "support": "tripod",
+        "focalLength": 24,
+        "maxAperture": 4,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "ibis"
+      },
+      "profile": {
+        "policy": "tripodStill",
+        "aperture": "deep",
+        "motion": {
+          "slow": {"seconds": 0.008, "referenceFocal": 24, "longest": 0.0167, "shortest": 0.002},
+          "fast": {"seconds": 0.004, "referenceFocal": 35, "longest": 0.008, "shortest": 0.001}
+        },
+        "backlightStops": 0.3,
+        "whiteBalance": "preserveSceneColor",
+        "focusMode": "afS",
+        "focusArea": "single",
+        "subjectDetection": "off",
+        "drive": "single",
+        "metering": "evaluative",
+        "fileFormat": "raw",
+        "timer": "seconds2"
+      },
+      "variants": [],
+      "tips": [
+        {"zh-Hans": "相机保持水平，或后期校正垂直线。广角靠得太近时，边缘的柱子会倒。玻璃幕墙看反光，必要时换位置而不是加曝光。", "en": "Keep the camera level, or correct the verticals later. A wide lens too close tips the columns. For a glass facade, move rather than adding exposure."}
+      ]
+    },
+    {
+      "id": "fireworks",
+      "symbol": "sparkles",
+      "category": "detail",
+      "name": {"zh-Hans": "烟花", "en": "Fireworks"},
+      "summary": {"zh-Hans": "脚架、低感、数秒。烟花自己会发光，不要按夜景去加 ISO。", "en": "Tripod, low ISO, a few seconds. The burst is the light; do not treat it as a night landscape."},
+      "keywords": ["烟花", "焰火", "礼花", "烟火"],
+      "pinyin": ["yanhua", "yanhuo", "lihua"],
+      "defaults": {
+        "light": "night",
+        "weather": "clear",
+        "motion": "still",
+        "support": "tripod",
+        "focalLength": 35,
+        "maxAperture": 2.8,
+        "sensor": "fullFrame",
+        "backlight": false,
+        "stabilization": "off"
+      },
+      "profile": {
+        "policy": "fireworks",
+        "aperture": {"type": "fixed", "f": 8},
+        "motion": {},
+        "backlightStops": 0,
+        "whiteBalance": "daylight",
+        "focusMode": "manual",
+        "focusArea": "center",
+        "subjectDetection": "off",
+        "drive": "single",
+        "metering": "manual",
+        "fileFormat": "raw",
+        "timer": "seconds2"
+      },
+      "variants": [],
+      "tips": [
+        {"zh-Hans": "对焦无限远后改手动，避免每一朵都重新对焦。关掉长时间曝光降噪，否则会错过下一朵。", "en": "Focus at infinity and switch to manual so every burst does not refocus. Turn long-exposure noise reduction off or you will miss the next one."}
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "backlit-portrait",
+      "title": {"zh-Hans": "逆光人像", "en": "Backlit portrait"},
+      "detail": {"zh-Hans": "人像 · 黄金时刻 · 逆光，按脸补曝光。", "en": "Portrait, golden hour, backlight, exposed for the face."},
+      "keywords": ["逆光人像", "逆光", "背光人像", "逆光肖像"],
+      "pinyin": ["niguangrenxiang", "niguang", "beiguang"],
+      "sceneID": "portrait",
+      "apply": {"backlight": true, "light": "goldenHour"}
+    },
+    {
+      "id": "snow",
+      "title": {"zh-Hans": "雪景", "en": "Snow"},
+      "detail": {"zh-Hans": "风景 · 阴天 · 下雪。手动按入射光，测光则 +1.0。", "en": "Landscape, overcast, snow. Manual follows the light; a meter needs +1.0."},
+      "keywords": ["雪景", "雪", "下雪", "雪地"],
+      "pinyin": ["xuejing", "xue", "xiaxue", "xuedi"],
+      "sceneID": "landscape",
+      "apply": {"weather": "snow", "light": "overcast", "support": "tripod"}
+    },
+    {
+      "id": "snow-sun",
+      "title": {"zh-Hans": "晴天雪", "en": "Sunlit snow"},
+      "detail": {"zh-Hans": "风景 · 正午 · 雪。白雪很亮，仍不要按测光的灰色去拍。", "en": "Landscape, noon, snow. The snow is bright; do not expose it as gray."},
+      "keywords": ["晴天雪", "阳光雪景"],
+      "pinyin": ["qingtianxue"],
+      "sceneID": "landscape",
+      "apply": {"weather": "snow", "light": "harshNoon", "support": "tripod"}
+    },
+    {
+      "id": "fireworks-search",
+      "title": {"zh-Hans": "烟花", "en": "Fireworks"},
+      "detail": {"zh-Hans": "脚架长曝光，低感，不要按城市夜景加 ISO。", "en": "Tripod, long shutter, low ISO. Do not add ISO as if it were a city night."},
+      "keywords": ["烟花", "焰火", "礼花"],
+      "pinyin": ["yanhua", "yanhuo", "lihua"],
+      "sceneID": "fireworks",
+      "apply": {"support": "tripod", "light": "night"}
+    },
+    {
+      "id": "birds-flight",
+      "title": {"zh-Hans": "飞鸟", "en": "Birds in flight"},
+      "detail": {"zh-Hans": "拍鸟 · 飞行。快门优先于光圈，动物眼对焦。", "en": "Birds, in flight. Shutter before aperture, animal-eye AF."},
+      "keywords": ["飞鸟", "飞鸟拍摄", "打鸟"],
+      "pinyin": ["feiniao", "feiniao paishe", "daniao"],
+      "sceneID": "birds",
+      "variantID": "flight",
+      "apply": {"motion": "fast"}
+    },
+    {
+      "id": "birds-perched",
+      "title": {"zh-Hans": "栖鸟", "en": "Perched bird"},
+      "detail": {"zh-Hans": "拍鸟 · 栖息。快门可以比飞鸟慢，眼睛仍然要实。", "en": "Birds, perched. The shutter can be slower than flight. The eye still has to be sharp."},
+      "keywords": ["栖鸟", "栖息的鸟"],
+      "pinyin": ["qiniao"],
+      "sceneID": "birds",
+      "variantID": "perched",
+      "apply": {"motion": "slow"}
+    },
+    {
+      "id": "milky-way",
+      "title": {"zh-Hans": "银河", "en": "Milky Way"},
+      "detail": {"zh-Hans": "星空 · 暗夜无月。400 法则，大光圈，脚架。", "en": "Stars, moonless dark sky. 400 rule, wide aperture, tripod."},
+      "keywords": ["银河", "星空", "星野", "天文"],
+      "pinyin": ["yinhe", "xingkong", "xingye", "tianwen"],
+      "sceneID": "night",
+      "variantID": "astro",
+      "apply": {"light": "darkSky", "support": "tripod"}
+    },
+    {
+      "id": "wedding-indoor",
+      "title": {"zh-Hans": "室内婚礼", "en": "Indoor wedding"},
+      "detail": {"zh-Hans": "婚礼宴会 · 室内昏暗 · 大光圈。", "en": "Reception, dim indoor light, wide aperture."},
+      "keywords": ["室内婚礼", "宴会", "婚礼跟拍"],
+      "pinyin": ["shineihunli", "yanhui"],
+      "sceneID": "wedding",
+      "variantID": "reception",
+      "apply": {"light": "indoorDim"}
+    },
+    {
+      "id": "rain-portrait",
+      "title": {"zh-Hans": "雨天人像", "en": "Rain portrait"},
+      "detail": {"zh-Hans": "人像 · 阴天 · 下雨。保护镜头，白平衡偏阴天。", "en": "Portrait, overcast, rain. Protect the lens. White balance goes cloudy."},
+      "keywords": ["雨天人像", "雨中人像", "雨天"],
+      "pinyin": ["yutianrenxiang", "yuzhongrenxiang", "yutian"],
+      "sceneID": "portrait",
+      "apply": {"weather": "rain", "light": "overcast"}
+    },
+    {
+      "id": "night-street",
+      "title": {"zh-Hans": "夜景街拍", "en": "Night street"},
+      "detail": {"zh-Hans": "街拍 · 夜晚。快门仍要跟上走路的人。", "en": "Street, at night. The shutter still has to keep up with people walking."},
+      "keywords": ["夜景街拍", "夜晚街头", "夜间街拍"],
+      "pinyin": ["yejingjiepai", "yewanjietou"],
+      "sceneID": "street",
+      "variantID": "shallow",
+      "apply": {"light": "night", "support": "handheld"}
+    },
+    {
+      "id": "dim-indoor",
+      "title": {"zh-Hans": "室内昏暗", "en": "Dim indoor"},
+      "detail": {"zh-Hans": "室内 · 昏暗灯光。先开光圈，再加 ISO。", "en": "Indoor, dim lamps. Open the aperture before raising ISO."},
+      "keywords": ["室内昏暗", "暗光室内", "昏暗"],
+      "pinyin": ["shineihun", "anguangshinei", "hun"],
+      "sceneID": "indoor",
+      "apply": {"light": "indoorDim"}
+    }
+  ]
+}
