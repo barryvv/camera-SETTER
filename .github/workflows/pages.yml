@@ -1,3 +1,4 @@
+# Publishes web/ to GitHub Pages. Re-run by pushing this file after Pages is enabled.
 name: Publish phone site
 
 on:
