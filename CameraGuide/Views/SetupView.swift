@@ -111,10 +111,69 @@ struct SetupView: View {
             Text(store.text(UICopy.sectionGear))
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.ink)
+            lensControl
             focalControl
             apertureControl
             segmented(UICopy.fieldSensor, selection: $draft.sensor)
             menuRow(UICopy.fieldStabilization, selection: $draft.stabilization)
+            flashControl
+        }
+    }
+
+    private var lensControl: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(store.text(UICopy.useLens))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.muted)
+            Picker(store.text(UICopy.useLens), selection: Binding(
+                get: { draft.lensID ?? "" },
+                set: { newValue in
+                    if newValue.isEmpty {
+                        draft.lensID = nil
+                    } else if let lens = store.gear.lenses.first(where: { $0.id == newValue }) {
+                        draft.apply(lens: lens)
+                    }
+                }
+            )) {
+                Text(store.text(UICopy.noLens)).tag("")
+                ForEach(store.gear.lenses) { lens in
+                    Text(lens.name).tag(lens.id)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(Theme.amber)
+        }
+        .padding(14)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var flashControl: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(store.text(UICopy.flashOn), isOn: $draft.flash.enabled)
+                .tint(Theme.amber)
+            if draft.flash.enabled {
+                Picker(store.text(UICopy.flash), selection: $draft.flash.placement) {
+                    Text(store.language == .en ? "On camera" : "机顶").tag(FlashPlacement.onCamera)
+                    Text(store.language == .en ? "Off camera" : "离机").tag(FlashPlacement.offCamera)
+                }
+                .pickerStyle(.segmented)
+                Stepper(value: $draft.flash.guideNumber, in: 10...80, step: 1) {
+                    Text("\(store.text(UICopy.guideNumber)) \(Int(draft.flash.guideNumber))")
+                }
+                Stepper(value: $draft.flash.distanceMeters, in: 0.5...20, step: 0.5) {
+                    Text("\(store.text(UICopy.flashDistance)) \(ExposureFormat.stops(draft.flash.distanceMeters))")
+                }
+                Stepper(value: $draft.flash.modifierStops, in: 0...3, step: 0.5) {
+                    Text("\(store.text(UICopy.modifier)) \(ExposureFormat.stops(draft.flash.modifierStops))")
+                }
+            }
+        }
+        .padding(14)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .onChange(of: draft.flash) { _, flash in
+            var gear = store.gear
+            gear.flash = flash
+            store.setGear(gear)
         }
     }
 
@@ -131,7 +190,12 @@ struct SetupView: View {
             Slider(
                 value: Binding(
                     get: { log10(max(draft.focalLength, 10)) },
-                    set: { draft.focalLength = pow(10, $0).rounded() }
+                    set: { newValue in
+                        draft.focalLength = pow(10, newValue).rounded()
+                        if let id = draft.lensID, let lens = store.gear.lenses.first(where: { $0.id == id }) {
+                            draft.apply(lens: lens)
+                        }
+                    }
                 ),
                 in: log10(10)...log10(800)
             )
@@ -144,6 +208,9 @@ struct SetupView: View {
                     ForEach([16, 24, 35, 50, 85, 135, 200, 300, 400], id: \.self) { mm in
                         Button("\(mm)") {
                             draft.focalLength = Double(mm)
+                            if let id = draft.lensID, let lens = store.gear.lenses.first(where: { $0.id == id }) {
+                                draft.apply(lens: lens)
+                            }
                         }
                         .font(.footnote.weight(.semibold))
                         .padding(.horizontal, 10)

@@ -15,6 +15,7 @@ final class GuideStore {
     var language: Language
     var query = ""
     var gear: GearPreference
+    var favorites: [FavoriteShot]
     var loadError: String?
 
     init() {
@@ -36,6 +37,12 @@ final class GuideStore {
             gear = stored
         } else {
             gear = GearPreference()
+        }
+        if let data = defaults.data(forKey: Keys.favorites),
+           let stored = try? JSONDecoder().decode([FavoriteShot].self, from: data) {
+            favorites = stored
+        } else {
+            favorites = []
         }
     }
 
@@ -59,8 +66,25 @@ final class GuideStore {
         SearchService(catalog: catalog, language: language).search(query)
     }
 
+    func saveFavorite(name: String, request: ShootingRequest) {
+        favorites.insert(FavoriteShot(name: name, request: request), at: 0)
+        persistFavorites()
+    }
+
+    func deleteFavorite(_ favorite: FavoriteShot) {
+        favorites.removeAll { $0.id == favorite.id }
+        persistFavorites()
+    }
+
+    private func persistFavorites() {
+        if let data = try? JSONEncoder().encode(favorites) {
+            UserDefaults.standard.set(data, forKey: Keys.favorites)
+        }
+    }
+
     private enum Keys {
         static let language = "jingcan.language"
         static let gear = "jingcan.gear"
+        static let favorites = "jingcan.favorites"
     }
 }

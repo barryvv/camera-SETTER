@@ -144,10 +144,40 @@ select.plain { background: var(--card); border: 1px solid var(--line); border-ra
 }
 .sheet {
   width: min(480px, 100%);
+  max-height: min(92dvh, 760px);
+  overflow: auto;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
   border-radius: 20px 20px 0 0;
   box-shadow: var(--shadow);
 }
+.fav { display: flex; align-items: center; gap: 8px; }
+.fav .hit { flex: 1; }
+.histo {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 76px;
+  margin: 4px 0 8px;
+}
+.histo span {
+  flex: 1;
+  background: var(--amber);
+  opacity: 0.85;
+  border-radius: 1px 1px 0 0;
+}
+.bracket { color: var(--amber); font-size: 22px; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.save { width: 100%; margin: 8px 0 4px; }
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif;
+  font-size: 14px;
+}
+.stepper span { flex: 1; color: var(--muted); }
+.lens-line { flex: 1; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; font-size: 14px; }
+.sheet .primary { position: sticky; bottom: 0; }
 .sheet h3 { margin: 0 0 8px; }
 .sheet p { color: var(--muted); font-size: 13px; line-height: 1.5; font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", sans-serif; }
 
