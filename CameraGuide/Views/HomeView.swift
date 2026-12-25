@@ -110,6 +110,37 @@ struct HomeView: View {
 
     private var sceneBrowser: some View {
         VStack(alignment: .leading, spacing: 22) {
+            if !store.favorites.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(store.text(UICopy.favorites))
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                    ForEach(store.favorites) { favorite in
+                        HStack {
+                            NavigationLink(value: favorite.request) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(favorite.name)
+                                        .foregroundStyle(Theme.ink)
+                                    Text(store.catalog.scene(id: favorite.request.sceneID)?.name.resolved(store.language) ?? favorite.request.sceneID)
+                                        .font(.caption)
+                                        .foregroundStyle(Theme.muted)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .buttonStyle(.plain)
+                            Button(role: .destructive) {
+                                store.deleteFavorite(favorite)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(Theme.muted)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(14)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                }
+            }
             ForEach(SceneCategory.allCases, id: \.rawValue) { category in
                 let scenes = store.catalog.scenes(in: category)
                 if !scenes.isEmpty {
@@ -195,13 +226,19 @@ private struct SetupDestination: View {
 struct GearSheet: View {
     @Environment(GuideStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State private var sensor: SensorFormat
-    @State private var stabilization: Stabilization
-
-    init() {
-        _sensor = State(initialValue: .fullFrame)
-        _stabilization = State(initialValue: .ibis)
-    }
+    @State private var sensor: SensorFormat = .fullFrame
+    @State private var stabilization: Stabilization = .ibis
+    @State private var baseISO = 100.0
+    @State private var stops = 3.0
+    @State private var useMeasuredStops = false
+    @State private var maxShutter = 1.0 / 8000
+    @State private var syncSpeed = 1.0 / 200
+    @State private var lenses: [SavedLens] = []
+    @State private var lensName = ""
+    @State private var focalMin = 24.0
+    @State private var focalMax = 70.0
+    @State private var apertureWide = 2.8
+    @State private var apertureTele = 2.8
 
     var body: some View {
         NavigationStack {
@@ -217,10 +254,47 @@ struct GearSheet: View {
                             Text(item.title.resolve(store.language)).tag(item)
                         }
                     }
+                    Picker(store.text(UICopy.baseISO), selection: $baseISO) {
+                        ForEach([64.0, 100, 200, 400], id: \.self) { value in
+                            Text("\(Int(value))").tag(value)
+                        }
+                    }
+                    Toggle(store.text(UICopy.trustedStops), isOn: $useMeasuredStops)
+                    if useMeasuredStops {
+                        Stepper(value: $stops, in: 0...8, step: 0.5) {
+                            Text(ExposureFormat.stops(stops))
+                        }
+                    }
+                    Picker(store.text(UICopy.maxShutter), selection: $maxShutter) {
+                        Text("1/4000").tag(1.0 / 4000)
+                        Text("1/8000").tag(1.0 / 8000)
+                    }
+                    Picker(store.text(UICopy.syncSpeed), selection: $syncSpeed) {
+                        Text("1/160").tag(1.0 / 160)
+                        Text("1/200").tag(1.0 / 200)
+                        Text("1/250").tag(1.0 / 250)
+                    }
                 } header: {
                     Text(store.text(UICopy.gearTitle))
                 } footer: {
                     Text(store.text(UICopy.gearNote))
+                }
+                Section(store.text(UICopy.lenses)) {
+                    ForEach(lenses) { lens in
+                        Text("\(lens.name)  \(Int(lens.focalMin))–\(Int(lens.focalMax)) mm")
+                    }
+                    .onDelete { lenses.remove(atOffsets: $0) }
+                    TextField(store.text(UICopy.lensName), text: $lensName)
+                    Stepper("\(store.language == .en ? "Wide" : "广角") \(Int(focalMin)) mm", value: $focalMin, in: 8...focalMax, step: 1)
+                    Stepper("\(store.language == .en ? "Tele" : "长焦") \(Int(focalMax)) mm", value: $focalMax, in: focalMin...800, step: 1)
+                    Stepper("\(store.language == .en ? "Wide aperture" : "广角光圈") f/\(ExposureFormat.stops(apertureWide))", value: $apertureWide, in: 0.95...8, step: 0.1)
+                    Stepper("\(store.language == .en ? "Tele aperture" : "长焦光圈") f/\(ExposureFormat.stops(apertureTele))", value: $apertureTele, in: 0.95...8, step: 0.1)
+                    Button(store.text(UICopy.addLens)) {
+                        let name = lensName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !name.isEmpty else { return }
+                        lenses.append(SavedLens(name: name, focalMin: focalMin, focalMax: max(focalMin, focalMax), apertureWide: apertureWide, apertureTele: apertureTele))
+                        lensName = ""
+                    }
                 }
             }
             .navigationTitle(store.text(UICopy.gearButton))
@@ -228,7 +302,15 @@ struct GearSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(store.text(UICopy.saveGear)) {
-                        store.setGear(GearPreference(sensor: sensor, stabilization: stabilization))
+                        var gear = store.gear
+                        gear.sensor = sensor
+                        gear.stabilization = stabilization
+                        gear.baseISO = baseISO
+                        gear.stabilizationStops = useMeasuredStops ? stops : nil
+                        gear.maxShutter = maxShutter
+                        gear.syncSpeed = syncSpeed
+                        gear.lenses = lenses
+                        store.setGear(gear)
                         dismiss()
                     }
                 }
@@ -240,7 +322,13 @@ struct GearSheet: View {
         .onAppear {
             sensor = store.gear.sensor ?? .fullFrame
             stabilization = store.gear.stabilization ?? .ibis
+            baseISO = store.gear.baseISO
+            useMeasuredStops = store.gear.stabilizationStops != nil
+            stops = store.gear.stabilizationStops ?? stabilization.conservativeStops
+            maxShutter = store.gear.maxShutter
+            syncSpeed = store.gear.syncSpeed
+            lenses = store.gear.lenses
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.large])
     }
 }

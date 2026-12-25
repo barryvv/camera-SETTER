@@ -44,6 +44,22 @@ struct RecommendationView: View {
                         }
                     }
                 }
+                histogram(recommendation)
+                if let bracket = recommendation.bracket {
+                    bracketCard(bracket)
+                }
+                if let flash = recommendation.flash {
+                    ReasonRow(title: store.text(UICopy.flash), value: ExposureFormat.signedStops(flash.fillCompensation), reason: flash.summary)
+                }
+                Button(store.text(UICopy.saveFavorite)) {
+                    let name = recommendation.variantTitle.map { "\(recommendation.sceneTitle) · \($0)" } ?? recommendation.sceneTitle
+                    store.saveFavorite(name: name, request: request)
+                }
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .foregroundStyle(Theme.amber)
                 parameterList(recommendation)
                 if !recommendation.tips.isEmpty {
                     tips(recommendation.tips)
@@ -59,6 +75,39 @@ struct RecommendationView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(recommendation.sceneTitle)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func histogram(_ recommendation: Recommendation) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(store.text(UICopy.histogram))
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(Array(recommendation.histogram.enumerated()), id: \.offset) { _, value in
+                    RoundedRectangle(cornerRadius: 1)
+                        .fill(Theme.amber.opacity(0.85))
+                        .frame(height: max(4, 72 * value))
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 76, alignment: .bottom)
+            Text(store.text(UICopy.histogramNote))
+                .font(.caption)
+                .foregroundStyle(Theme.muted)
+        }
+    }
+
+    private func bracketCard(_ bracket: BracketPlan) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(store.text(UICopy.bracket))
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+            Text(bracket.values.joined(separator: "   "))
+                .font(.system(.title3, design: .rounded).weight(.semibold))
+                .foregroundStyle(Theme.amber)
+            Text(bracket.reason)
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
     }
 
     private func header(_ recommendation: Recommendation) -> some View {

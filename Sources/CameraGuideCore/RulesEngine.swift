@@ -24,7 +24,7 @@ public struct RulesEngine: Sendable {
         }
         let variant = scene.variant(id: request.variantID)
         let profile = scene.profile.merged(with: variant?.profile)
-        let shot = solve(request: request, profile: profile)
+        let shot = applyBody(solve(request: request, profile: profile))
         return assemble(scene: scene, variant: variant, shot: shot)
     }
 
@@ -84,7 +84,7 @@ public struct RulesEngine: Sendable {
             ? ExposureMath.handholdShutter(
                 focalLength: focal,
                 crop: crop,
-                stabilizationStops: original.stabilization.conservativeStops
+                stabilizationStops: original.trustedStabilizationStops
             )
             : nil
         let starLimit = ExposureMath.starShutterLimit(focalLength: focal, crop: crop)
@@ -444,6 +444,32 @@ public struct RulesEngine: Sendable {
 
     // MARK: - Assemble
 
+    private func applyBody(_ shot: Shot) -> Shot {
+        var next = shot
+        let base = max(shot.request.baseISO, 50)
+        let limited = KitMath.respectMaxShutter(
+            aperture: next.result.aperture,
+            shutter: next.result.shutter,
+            iso: next.result.iso,
+            maxShutter: max(shot.request.maxShutter, ExposureGrid.fastestShutter),
+            lensMax: shot.lensMax,
+            baseISO: 100,
+            targetEV: shot.desiredEV
+        )
+        next.result = SolveResult(aperture: limited.aperture, shutter: limited.shutter, iso: limited.iso)
+        let based = KitMath.applyBaseISO(
+            aperture: next.result.aperture,
+            shutter: next.result.shutter,
+            iso: next.result.iso,
+            baseISO: base,
+            lensMax: shot.lensMax,
+            maxShutter: max(shot.request.maxShutter, ExposureGrid.fastestShutter),
+            targetEV: shot.desiredEV
+        )
+        next.result = SolveResult(aperture: based.aperture, shutter: based.shutter, iso: based.iso)
+        return next
+    }
+
     private func assemble(scene: ShootingScene, variant: SceneVariant?, shot: Shot) -> Recommendation {
         let achieved = ExposureMath.meteredEV(
             aperture: shot.result.aperture,
@@ -452,7 +478,7 @@ public struct RulesEngine: Sendable {
         )
         let error = shot.desiredEV - achieved
         let sensor = shot.request.sensor
-        let autoMin = shot.usesAutoISO ? ExposureGrid.baseISO : nil
+        let autoMin = shot.usesAutoISO ? max(shot.request.baseISO, 50) : nil
         let autoMax = shot.usesAutoISO ? min(sensor.hardISO, max(sensor.okISO, shot.result.iso)) : nil
 
         let parameters = [
@@ -474,6 +500,8 @@ public struct RulesEngine: Sendable {
 
         let context = ExposureContext(
             lensMaxAperture: shot.lensMax,
+            fastestShutter: shot.request.maxShutter,
+            minISO: max(shot.request.baseISO, 50),
             motionLongest: shot.motionLimit,
             stabilityLongest: shot.stabilityLimit,
             starLongest: shot.starLimit,
@@ -507,7 +535,30 @@ public struct RulesEngine: Sendable {
             tips: unique(tips),
             warnings: warnings(shot, error: error),
             context: context,
-            summary: summary(shot, error: error).resolve(language)
+            summary: summary(shot, error: error).resolve(language),
+            bracket: KitMath.bracket(
+                sceneID: shot.request.sceneID,
+                backlight: shot.request.backlight,
+                weather: shot.request.weather,
+                mode: shot.mode,
+                usesAutoISO: shot.usesAutoISO,
+                exposure: ExposureSetting(aperture: shot.result.aperture, shutter: shot.result.shutter, iso: shot.result.iso),
+                language: language
+            ),
+            histogram: KitMath.histogram(
+                backlight: shot.request.backlight,
+                weather: shot.request.weather,
+                light: shot.request.light,
+                exposureError: error
+            ),
+            flash: KitMath.flashAdvice(
+                setup: shot.request.flash,
+                aperture: shot.result.aperture,
+                shutter: shot.result.shutter,
+                iso: shot.result.iso,
+                syncSpeed: shot.request.syncSpeed,
+                language: language
+            )
         )
     }
 
@@ -647,8 +698,8 @@ public struct RulesEngine: Sendable {
             )
         case .tripodStill where shot.request.support == .tripod:
             reason = Loc(
-                zh: "脚架上快门可以变长。光圈停在景深合适的一档、ISO 尽量 100，算出来是 \(shown)。超过 1 秒就用 2 秒延时或快门线。",
-                en: "On a tripod the shutter can run long. With the depth-of-field aperture and ISO as close to 100 as possible, that is \(shown). Past one second, use a 2-second timer or a release."
+                zh: "脚架上快门可以变长。光圈停在景深合适的一档、ISO 尽量 \(Int(shot.request.baseISO.rounded()))，算出来是 \(shown)。超过 1 秒就用 2 秒延时或快门线。",
+                en: "On a tripod the shutter can run long. With the depth-of-field aperture and ISO as close to \(Int(shot.request.baseISO.rounded())) as possible, that is \(shown). Past one second, use a 2-second timer or a release."
             )
         default:
             reason = handheldOrActionShutterReason(shot, shown: shown, equivalent: equivalent)
@@ -666,8 +717,8 @@ public struct RulesEngine: Sendable {
         let holdSentence: String
         let holdSentenceEN: String
         if shot.request.support == .handheld {
-            let stops = ExposureFormat.stops(shot.request.stabilization.conservativeStops)
-            holdSentence = "手持 \(ExposureFormat.millimeters(shot.focal)) mm × 裁切 \(ExposureFormat.crop(shot.crop))，等效 \(equivalent) mm。防抖只按保守 \(stops) 档计算（不是厂商标称的最大档），安全快门约 \(holdText ?? "—")。"
+            let stops = ExposureFormat.stops(shot.request.trustedStabilizationStops)
+            holdSentence = "手持 \(ExposureFormat.millimeters(shot.focal)) mm × 裁切 \(ExposureFormat.crop(shot.crop))，等效 \(equivalent) mm。防抖按 \(stops) 档计算，安全快门约 \(holdText ?? "—")。"
             holdSentenceEN = "Handheld \(ExposureFormat.millimeters(shot.focal)) mm at \(ExposureFormat.crop(shot.crop))× is \(equivalent) mm equivalent. Stabilization is credited a conservative \(stops) stops, not the brochure maximum, so the safe shutter is about \(holdText ?? "—")."
         } else {
             holdSentence = "脚架承担了机身稳定，倒数法则不再限制快门。"
@@ -713,8 +764,8 @@ public struct RulesEngine: Sendable {
                 en: "Auto 100–\(ceiling) (about \(Int(shot.result.iso.rounded())))"
             )
             reason = Loc(
-                zh: "预计此刻 \(isoText)。自动 ISO 上限放到 \(ceiling)，是这块\(shot.request.sensor.shortName.resolve(language))还能用的范围，并给云层或转身进阴影留余量。基础 ISO 按 100 估算；机身若是 64 或 200，整组一起平移即可。",
-                en: "Expect about \(isoText) right now. The Auto ISO ceiling is \(ceiling), which is still usable on \(shot.request.sensor.shortName.resolve(language)) and leaves room for a cloud or a turn into shade. Base ISO is assumed to be 100; if your body is 64 or 200, shift the whole exposure together."
+                zh: "预计此刻 \(isoText)。自动 ISO 从 \(Int(shot.request.baseISO.rounded())) 起，上限放到 \(ceiling)，是这块\(shot.request.sensor.shortName.resolve(language))还能用的范围，并给云层或转身进阴影留余量。",
+                en: "Expect about \(isoText) right now. Auto ISO starts at \(Int(shot.request.baseISO.rounded())). The ceiling is \(ceiling), which is still usable on \(shot.request.sensor.shortName.resolve(language)) and leaves room for a cloud or a turn into shade."
             )
         } else if shot.result.iso <= 100 {
             value = Loc(zh: isoText, en: isoText)
@@ -974,7 +1025,7 @@ public struct RulesEngine: Sendable {
                 name = Loc(zh: "机身 + 镜头防抖", en: "IBIS + lens stabilization")
             }
             value = Loc(zh: "开启\(name.zh)", en: "\(name.en) on")
-            let stops = ExposureFormat.stops(shot.request.stabilization.conservativeStops)
+            let stops = ExposureFormat.stops(shot.request.trustedStabilizationStops)
             reason = Loc(
                 zh: "手持请打开\(name.zh)。快门只信任了 \(stops) 档，而不是说明书上的 7 档或 8 档；剩下的余量用来对付呼吸和快门震动。横向追随可改用镜头的模式 2。",
                 en: "Handheld, turn \(name.en) on. The shutter only trusts \(stops) stops, not a 7- or 8-stop brochure claim; the rest covers breathing and shutter shock. For a pan, use the lens's mode 2."
