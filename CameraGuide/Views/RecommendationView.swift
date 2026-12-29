@@ -7,6 +7,7 @@ struct RecommendationView: View {
     @State private var draft: ExposureSetting?
     @State private var keepExposure = true
     @State private var compensate: ExposureParameter = .shutter
+    @State private var didSaveFavorite = false
 
     private var recommendation: Recommendation {
         RulesEngine(catalog: store.catalog, language: store.language).recommend(request)
@@ -49,11 +50,18 @@ struct RecommendationView: View {
                     bracketCard(bracket)
                 }
                 if let flash = recommendation.flash {
-                    ReasonRow(title: store.text(UICopy.flash), value: ExposureFormat.signedStops(flash.fillCompensation), reason: flash.summary)
+                    ReasonRow(
+                        title: store.text(UICopy.flash),
+                        value: flash.needsHighSpeedSync
+                            ? store.text(UICopy.highSpeedSync)
+                            : ExposureFormat.aperture(flash.fullPowerAperture),
+                        reason: flash.summary
+                    )
                 }
-                Button(store.text(UICopy.saveFavorite)) {
+                Button(store.text(didSaveFavorite ? UICopy.favoriteSaved : UICopy.saveFavorite)) {
                     let name = recommendation.variantTitle.map { "\(recommendation.sceneTitle) · \($0)" } ?? recommendation.sceneTitle
                     store.saveFavorite(name: name, request: request)
+                    didSaveFavorite = true
                 }
                 .font(.headline)
                 .frame(maxWidth: .infinity)
@@ -82,14 +90,20 @@ struct RecommendationView: View {
             Text(store.text(UICopy.histogram))
                 .font(.headline)
                 .foregroundStyle(Theme.ink)
-            HStack(alignment: .bottom, spacing: 2) {
-                ForEach(Array(recommendation.histogram.enumerated()), id: \.offset) { _, value in
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(Theme.amber.opacity(0.85))
-                        .frame(height: max(4, 72 * value))
+            GeometryReader { proxy in
+                let count = max(recommendation.histogram.count, 1)
+                let spacing: CGFloat = 2
+                let barWidth = max(CGFloat(2), (proxy.size.width - spacing * CGFloat(count - 1)) / CGFloat(count))
+                HStack(alignment: .bottom, spacing: spacing) {
+                    ForEach(Array(recommendation.histogram.enumerated()), id: \.offset) { _, value in
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(Theme.amber.opacity(0.85))
+                            .frame(width: barWidth, height: max(CGFloat(4), 72 * CGFloat(value)))
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
-            .frame(maxWidth: .infinity, minHeight: 76, alignment: .bottom)
+            .frame(height: 76)
             Text(store.text(UICopy.histogramNote))
                 .font(.caption)
                 .foregroundStyle(Theme.muted)

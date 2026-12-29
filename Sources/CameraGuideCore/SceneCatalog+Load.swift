@@ -16,7 +16,11 @@ public enum CatalogError: Error, CustomStringConvertible, Equatable {
 
 extension SceneCatalog {
     public static func loadBundled() throws -> SceneCatalog {
-        guard let url = Bundle.module.url(forResource: "catalog", withExtension: "json") else {
+        let candidates = [
+            Bundle.module.url(forResource: "catalog", withExtension: "json"),
+            Bundle.main.url(forResource: "catalog", withExtension: "json"),
+        ]
+        guard let url = candidates.compactMap({ $0 }).first else {
             throw CatalogError.missingResource
         }
         let data = try Data(contentsOf: url)

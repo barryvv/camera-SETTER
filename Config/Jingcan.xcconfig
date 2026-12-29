@@ -1,0 +1,18 @@
+// 镜参 / Jingcan — one place for the values you change before TestFlight.
+//
+// 1. PRODUCT_BUNDLE_IDENTIFIER must match the App ID in App Store Connect.
+//    Placeholder until you register a real identifier: com.barryvv.jingcan
+// 2. DEVELOPMENT_TEAM stays empty until the Apple Developer account is approved.
+//    Then either pick your Team in Xcode (Signing & Capabilities) or paste the
+//    10-character Team ID here, for example: DEVELOPMENT_TEAM = AB12CD34EF
+// 3. MARKETING_VERSION is the version people see (1.0).
+// 4. CURRENT_PROJECT_VERSION is the build number. Raise it by 1 for every
+//    TestFlight upload of the same marketing version (1, then 2, then 3, …).
+//
+// Do not put certificates, provisioning profiles, or Apple ID passwords here.
+
+PRODUCT_BUNDLE_IDENTIFIER = com.barryvv.jingcan
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic

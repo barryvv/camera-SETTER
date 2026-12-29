@@ -162,6 +162,14 @@ public enum UICopy {
     public static let lower = Loc(zh: "降低", en: "Lower")
     public static let higher = Loc(zh: "提高", en: "Higher")
     public static let saveGear = Loc(zh: "保存", en: "Save")
+    public static let cancel = Loc(zh: "取消", en: "Cancel")
+    public static let deleteFavorite = Loc(zh: "删除", en: "Delete")
+    public static let onCamera = Loc(zh: "机顶", en: "On camera")
+    public static let offCamera = Loc(zh: "离机", en: "Off camera")
+    public static let lensWide = Loc(zh: "广角", en: "Wide")
+    public static let lensTele = Loc(zh: "长焦", en: "Tele")
+    public static let lensWideAperture = Loc(zh: "广角光圈", en: "Wide aperture")
+    public static let lensTeleAperture = Loc(zh: "长焦光圈", en: "Tele aperture")
     public static let deltaEven = Loc(zh: "曝光与推荐一致", en: "Exposure matches the recommendation")
     public static let missingScene = Loc(zh: "找不到这个场景。", en: "That scene is missing.")
     public static let language = Loc(zh: "语言", en: "Language")
@@ -186,6 +194,7 @@ public enum UICopy {
         zh: "这是按推荐曝光画的示意，不是相机测到的直方图。",
         en: "This sketch follows the recommended exposure. It is not a histogram read from the camera."
     )
+    public static let highSpeedSync = Loc(zh: "高速同步", en: "HSS")
     public static let useLens = Loc(zh: "使用镜头", en: "Use lens")
     public static let noLens = Loc(zh: "不指定镜头", en: "No saved lens")
 
