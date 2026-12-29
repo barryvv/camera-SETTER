@@ -111,7 +111,9 @@ struct SetupView: View {
             Text(store.text(UICopy.sectionGear))
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.ink)
-            lensControl
+            if !store.gear.lenses.isEmpty {
+                lensControl
+            }
             focalControl
             apertureControl
             segmented(UICopy.fieldSensor, selection: $draft.sensor)
@@ -153,17 +155,17 @@ struct SetupView: View {
                 .tint(Theme.amber)
             if draft.flash.enabled {
                 Picker(store.text(UICopy.flash), selection: $draft.flash.placement) {
-                    Text(store.language == .en ? "On camera" : "机顶").tag(FlashPlacement.onCamera)
-                    Text(store.language == .en ? "Off camera" : "离机").tag(FlashPlacement.offCamera)
+                    Text(store.text(UICopy.onCamera)).tag(FlashPlacement.onCamera)
+                    Text(store.text(UICopy.offCamera)).tag(FlashPlacement.offCamera)
                 }
                 .pickerStyle(.segmented)
-                Stepper(value: $draft.flash.guideNumber, in: 10...80, step: 1) {
+                Stepper(value: $draft.flash.guideNumber, in: 10.0...80.0, step: 1.0) {
                     Text("\(store.text(UICopy.guideNumber)) \(Int(draft.flash.guideNumber))")
                 }
-                Stepper(value: $draft.flash.distanceMeters, in: 0.5...20, step: 0.5) {
+                Stepper(value: $draft.flash.distanceMeters, in: 0.5...20.0, step: 0.5) {
                     Text("\(store.text(UICopy.flashDistance)) \(ExposureFormat.stops(draft.flash.distanceMeters))")
                 }
-                Stepper(value: $draft.flash.modifierStops, in: 0...3, step: 0.5) {
+                Stepper(value: $draft.flash.modifierStops, in: 0.0...3.0, step: 0.5) {
                     Text("\(store.text(UICopy.modifier)) \(ExposureFormat.stops(draft.flash.modifierStops))")
                 }
             }
@@ -189,7 +191,7 @@ struct SetupView: View {
             }
             Slider(
                 value: Binding(
-                    get: { log10(max(draft.focalLength, 10)) },
+                    get: { log10(max(draft.focalLength, 10.0)) },
                     set: { newValue in
                         draft.focalLength = pow(10, newValue).rounded()
                         if let id = draft.lensID, let lens = store.gear.lenses.first(where: { $0.id == id }) {

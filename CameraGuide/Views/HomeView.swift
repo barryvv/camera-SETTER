@@ -135,6 +135,7 @@ struct HomeView: View {
                                     .foregroundStyle(Theme.muted)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel(store.text(UICopy.deleteFavorite))
                         }
                         .padding(14)
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -255,13 +256,13 @@ struct GearSheet: View {
                         }
                     }
                     Picker(store.text(UICopy.baseISO), selection: $baseISO) {
-                        ForEach([64.0, 100, 200, 400], id: \.self) { value in
+                        ForEach([64.0, 100.0, 200.0, 400.0], id: \.self) { value in
                             Text("\(Int(value))").tag(value)
                         }
                     }
                     Toggle(store.text(UICopy.trustedStops), isOn: $useMeasuredStops)
                     if useMeasuredStops {
-                        Stepper(value: $stops, in: 0...8, step: 0.5) {
+                        Stepper(value: $stops, in: 0.0...8.0, step: 0.5) {
                             Text(ExposureFormat.stops(stops))
                         }
                     }
@@ -285,10 +286,10 @@ struct GearSheet: View {
                     }
                     .onDelete { lenses.remove(atOffsets: $0) }
                     TextField(store.text(UICopy.lensName), text: $lensName)
-                    Stepper("\(store.language == .en ? "Wide" : "广角") \(Int(focalMin)) mm", value: $focalMin, in: 8...focalMax, step: 1)
-                    Stepper("\(store.language == .en ? "Tele" : "长焦") \(Int(focalMax)) mm", value: $focalMax, in: focalMin...800, step: 1)
-                    Stepper("\(store.language == .en ? "Wide aperture" : "广角光圈") f/\(ExposureFormat.stops(apertureWide))", value: $apertureWide, in: 0.95...8, step: 0.1)
-                    Stepper("\(store.language == .en ? "Tele aperture" : "长焦光圈") f/\(ExposureFormat.stops(apertureTele))", value: $apertureTele, in: 0.95...8, step: 0.1)
+                    Stepper("\(store.text(UICopy.lensWide)) \(Int(focalMin)) mm", value: $focalMin, in: 8.0...focalMax, step: 1.0)
+                    Stepper("\(store.text(UICopy.lensTele)) \(Int(focalMax)) mm", value: $focalMax, in: focalMin...800.0, step: 1.0)
+                    Stepper("\(store.text(UICopy.lensWideAperture)) f/\(ExposureFormat.stops(apertureWide))", value: $apertureWide, in: 0.95...8.0, step: 0.1)
+                    Stepper("\(store.text(UICopy.lensTeleAperture)) f/\(ExposureFormat.stops(apertureTele))", value: $apertureTele, in: 0.95...8.0, step: 0.1)
                     Button(store.text(UICopy.addLens)) {
                         let name = lensName.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !name.isEmpty else { return }
@@ -315,7 +316,7 @@ struct GearSheet: View {
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(store.text(UICopy.done)) { dismiss() }
+                    Button(store.text(UICopy.cancel)) { dismiss() }
                 }
             }
         }

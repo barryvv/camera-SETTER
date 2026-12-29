@@ -27,12 +27,12 @@
 
 ## 怎么在 Xcode 里跑
 
-需要 macOS、Xcode 15 或更新（iOS 17+）。这个仓库在 Linux 上不能编译 SwiftUI。
+需要 macOS、Xcode 15 或更新（iOS 17+）。这个仓库在 Linux 上不能编译 SwiftUI。应用只支持 iPhone，方向锁定竖屏。
 
 1. 打开 `CameraGuide.xcodeproj`（打开这个工程，而不是只打开 `Package.swift`）。
 2. 等它解析本地包 `CameraGuideCore`。
-3. 选一个 iPhone 或 iPad 模拟器，运行目标 `CameraGuide`。
-4. 模拟器签名用的是 ad hoc。装到真机时，在 Signing 里填上你的 Team。
+3. 选一个 iPhone 模拟器，运行目标 `CameraGuide`。
+4. 模拟器可以不选 Team。装到真机或上传 TestFlight 之前，再到 Signing 里选你的 Team。
 
 首页选场景，调条件，点「查看推荐参数」。搜索框可以输入「逆光人像」或 `xingkong`。右上角「器材」会记住画幅、基础 ISO、防抖、最高快门和镜头。结果页可以收藏这组。
 
@@ -59,7 +59,44 @@ swift run cameraguide-demo
 
 `swift test` 覆盖曝光公式、倒数法则、裁切、防抖、飞鸟和栖鸟的快门差、逆光是否重复计算、雪景补偿、星空 400 法则、月亮十一、烟花、M4/3 衍射、中文和拼音搜索，以及基础 ISO、最高快门、镜头光圈、闪光补光、包围曝光和示意直方图。
 
-**没有**安装 Xcode，所以 SwiftUI 工程没有实际编译，也没有模拟器截图。手机上用的是 `web/`。
+**没有**安装 Xcode，所以 SwiftUI 工程没有实际编译，也没有模拟器截图，更没有 Archive。手机浏览器版仍可用 `web/`。
+
+## 上传 TestFlight
+
+开发者账号还在审核时，工程里**没有**证书、描述文件或 Team ID。账号通过之后，按下面做即可。Bundle ID、版本号和 Team 都集中在 `Config/Jingcan.xcconfig`。
+
+### 账号通过后你要准备的
+
+1. 用付费的 Apple Developer 账号登录 [Apple Developer](https://developer.apple.com/account) 和 [App Store Connect](https://appstoreconnect.apple.com)。
+2. 在 Certificates, Identifiers & Profiles 里登记一个 App ID。默认占位是 `com.barryvv.jingcan`。如果这个 ID 已被占用，改 `Config/Jingcan.xcconfig` 里的 `PRODUCT_BUNDLE_IDENTIFIER`，两边必须一致。
+3. 在 App Store Connect 新建 App：平台选 iOS，名称「镜参」，Bundle ID 选上一步的 ID，SKU 可填 `jingcan`。
+4. 用 Xcode 登录同一个 Apple ID（Xcode → Settings → Accounts）。
+
+### 在 Xcode 里 Archive 并上传
+
+1. 打开 `CameraGuide.xcodeproj`。
+2. 选中目标 `CameraGuide` → Signing & Capabilities。勾选 Automatically manage signing，Team 选你的团队。也可以只改 `Config/Jingcan.xcconfig` 的 `DEVELOPMENT_TEAM`，填 10 位 Team ID。现在这一项是空的，这是故意的。
+3. 每次上传都要把构建号加 1。打开 `Config/Jingcan.xcconfig`，把 `CURRENT_PROJECT_VERSION` 从 `1` 改成 `2`、`3`……同一版本号下构建号不能重复。对外版本号是 `MARKETING_VERSION`，现在是 `1.0`。
+4. 顶部运行目标选 **Any iOS Device (arm64)**，不要选模拟器。
+5. 菜单 **Product → Archive**。完成后会打开 Organizer。
+6. 选中刚做好的 Archive，点 **Distribute App** → **App Store Connect** → **Upload**。按默认选项走完。
+7. 等 App Store Connect 处理构建，通常几分钟到一小时。处理完会出现在该 App 的 TestFlight 页。
+
+命令行也可以（需要本机已登录 Xcode 账号，并且 Team ID 已生效）：
+
+```bash
+./scripts/archive.sh YOURTEAMID
+```
+
+脚本会 Archive 并导出 IPA 到 `build/export/`，**不会**上传。上传用 Xcode Organizer，或把 IPA 交给 Transporter。`ExportOptions.plist` 使用 automatic signing 和 `app-store-connect`。
+
+### 内部测试和外部测试
+
+- **内部测试**：最多 100 名已加入 App Store Connect 的用户（Admin、App Manager、Developer、Marketing 等）。构建处理完就能测，不用等 Beta App Review。适合自己和身边同事。
+- **外部测试**：最多 10,000 人，用邮箱邀请或公开链接。第一份给外部测试的构建要过 **Beta App Review**。在 TestFlight 里为外部组选构建，填写测试说明、联系邮箱和审核备注后提交。通过后测试员才能安装。
+- **公开链接**：外部测试组通过审核后，可以打开 Public Link，把链接发给任何人。对方用 iPhone 上的 TestFlight App 打开即可。公开链接仍受外部测试名额限制，也可以随时关掉。
+
+内部测试员在 App Store Connect 的 Users and Access 里添加。外部测试员在 TestFlight 的 External Testing 组里添加。
 
 ## 目录
 
@@ -67,7 +104,10 @@ swift run cameraguide-demo
 - `Tests/CameraGuideCoreTests/` 单元测试。
 - `Sources/cameraguide-demo/` 命令行打印几组推荐，用来核对数字。
 - `CameraGuide/` SwiftUI 界面。
-- `CameraGuide.xcodeproj` iOS 17 应用工程，本地依赖上面的包。
+- `CameraGuide.xcodeproj` iOS 17、仅 iPhone 的应用工程，本地依赖上面的包。
+- `Config/Jingcan.xcconfig` Bundle ID、版本号、构建号和 Team ID。账号通过前 Team 留空。
+- `CameraGuide/PrivacyInfo.xcprivacy` 隐私清单。应用只把语言、器材和收藏写在本机 UserDefaults。
+- `ExportOptions.plist` 和 `scripts/archive.sh` 用来 Archive 并导出 IPA，不上传。
 - `web/` 手机浏览器版。`scripts/check-web-engine.mjs` 用场景目录核对它和 Swift 测试同一组数字。
 
 ## 加一个场景
