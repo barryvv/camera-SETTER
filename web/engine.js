@@ -7,7 +7,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const APERTURES = [1, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22];
   const SHUTTERS = [30, 25, 20, 15, 13, 10, 8, 6, 5, 4, 3.2, 2.5, 2, 1.6, 1.3, 1, 0.8, 0.6, 0.5, 0.4, 0.3, 1 / 4, 1 / 5, 1 / 6, 1 / 8, 1 / 10, 1 / 13, 1 / 15, 1 / 20, 1 / 25, 1 / 30, 1 / 40, 1 / 50, 1 / 60, 1 / 80, 1 / 100, 1 / 125, 1 / 160, 1 / 200, 1 / 250, 1 / 320, 1 / 400, 1 / 500, 1 / 640, 1 / 800, 1 / 1000, 1 / 1250, 1 / 1600, 1 / 2000, 1 / 2500, 1 / 3200, 1 / 4000, 1 / 5000, 1 / 6400, 1 / 8000].sort((a, b) => b - a);
-  const ISOS = [100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600, 32000, 40000, 51200];
+  const ISOS = [50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600, 32000, 40000, 51200];
   const BASE_ISO = 100;
   const FASTEST = 1 / 8000;
   const SLOWEST = 30;
@@ -346,7 +346,142 @@
     const gear = opts.gear || {};
     if (gear.sensor) conditions.sensor = gear.sensor;
     if (gear.stabilization) conditions.stabilization = gear.stabilization;
-    return Object.assign({ sceneID: scene.id, variantID: variant ? variant.id : null }, conditions);
+    const request = Object.assign({ sceneID: scene.id, variantID: variant ? variant.id : null }, conditions, {
+      baseISO: gear.baseISO || 100,
+      stabilizationStops: gear.stabilizationStops == null ? null : gear.stabilizationStops,
+      maxShutter: gear.maxShutter || (1 / 8000),
+      syncSpeed: gear.syncSpeed || (1 / 200),
+      flash: Object.assign({ enabled: false, placement: "onCamera", guideNumber: 40, distanceMeters: 3, modifierStops: 0 }, gear.flash || {}, { enabled: false }),
+      lensID: null,
+    });
+    const lens = (gear.lenses || [])[0];
+    if (lens) applyLens(request, lens);
+    return request;
+  }
+
+  function lensAperture(lens, focal) {
+    const minF = Math.min(lens.focalMin, lens.focalMax);
+    const maxF = Math.max(lens.focalMin, lens.focalMax);
+    const clamped = Math.min(Math.max(focal, minF), maxF);
+    if (maxF - minF < 0.5) return Math.max(lens.apertureWide, lens.apertureTele);
+    const t = (clamped - minF) / (maxF - minF);
+    return Math.pow(2, log2(lens.apertureWide) + (log2(lens.apertureTele) - log2(lens.apertureWide)) * t);
+  }
+
+  function applyLens(request, lens) {
+    request.lensID = lens.id;
+    request.focalLength = Math.min(Math.max(request.focalLength, Math.min(lens.focalMin, lens.focalMax)), Math.max(lens.focalMin, lens.focalMax));
+    request.maxAperture = lensAperture(lens, request.focalLength);
+  }
+
+  function applyBody(shot) {
+    const base = Math.max(shot.request.baseISO || 100, 50);
+    const maxShutter = Math.max(shot.request.maxShutter || (1 / 8000), FASTEST);
+    if (shot.result.shutter + 1e-9 < maxShutter) {
+      const limited = snapShutterNearest(maxShutter);
+      let iso = isoFor(shot.result.aperture, limited, shot.desiredEV);
+      let aperture = shot.result.aperture;
+      if (iso < 100) {
+        iso = 100;
+        const needed = apertureFor(limited, 100, shot.desiredEV);
+        aperture = snapAperture(Math.min(Math.max(needed, shot.lensMax), 22), shot.lensMax);
+        iso = isoFor(aperture, limited, shot.desiredEV);
+      }
+      shot.result = { aperture, shutter: limited, iso: snapISO(iso, 100, shot.sensor.hard) };
+    }
+    if (shot.result.iso + 0.5 < base) {
+      const extra = log2(base / Math.max(shot.result.iso, 1));
+      const faster = shot.result.shutter / Math.pow(2, extra);
+      if (faster + 1e-9 >= maxShutter) {
+        const snapped = snapShutterNearest(faster);
+        shot.result = {
+          aperture: shot.result.aperture,
+          shutter: snapped,
+          iso: snapISO(isoFor(shot.result.aperture, snapped, shot.desiredEV), base, 51200),
+        };
+      } else {
+        const limited = snapShutterNearest(maxShutter);
+        const needed = apertureFor(limited, base, shot.desiredEV);
+        const aperture = needed > shot.result.aperture + 0.05
+          ? snapAperture(Math.min(Math.max(needed, shot.lensMax), 22), shot.lensMax)
+          : shot.result.aperture;
+        shot.result = {
+          aperture,
+          shutter: limited,
+          iso: snapISO(isoFor(aperture, limited, shot.desiredEV), base, 51200),
+        };
+      }
+    } else if (shot.result.iso < base) {
+      shot.result.iso = base;
+    }
+    return shot;
+  }
+
+  function flashAdvice(request, result, language) {
+    const setup = request.flash;
+    if (!setup || !setup.enabled) return null;
+    const distance = Math.max(setup.distanceMeters || 3, 0.3);
+    const gn = Math.max(setup.guideNumber || 40, 1) * Math.sqrt(Math.max(result.iso, 1) / 100) / Math.pow(2, Math.max(setup.modifierStops || 0, 0) / 2);
+    const full = gn / distance;
+    const match = 2 * log2(Math.max(full, 0.1) / Math.max(result.aperture, 0.1));
+    const fill = match + 1;
+    const hss = result.shutter + 1e-9 < (request.syncSpeed || 1 / 200);
+    const syncSpeed = request.syncSpeed || 1 / 200;
+    const place = setup.placement === "offCamera";
+    const sync = hss
+      ? (language === "en"
+        ? "The recommended shutter is faster than the sync speed, so the flash needs high-speed sync or the shutter has to drop to " + fmtShutter(syncSpeed) + "."
+        : "推荐快门快过同步速度，需要高速同步，或者把快门降到 " + fmtShutter(syncSpeed) + "。")
+      : (language === "en"
+        ? "The shutter is at or slower than the sync speed, so a normal flash exposure works."
+        : "快门不快过同步速度，普通闪光可以同步。");
+    let summary;
+    if (language === "en") {
+      summary = match < -0.3
+        ? "At " + fmtAperture(result.aperture) + " and " + Math.round(distance) + " m, even full power is about " + fmtStops(-match) + " stops short. Move closer, raise ISO, or open the aperture. " + sync
+        : "Full power would suit about " + fmtAperture(full) + ". To match the ambient aperture, set the flash about " + fmtStops(match) + " stops down. For fill, go one stop further, about " + fmtStops(fill) + " stops down, or set flash compensation to −1. " + (place ? "Distance is from the flash head to the subject." : "Distance is from the camera to the subject.") + " " + sync;
+    } else if (match < -0.3) {
+      summary = "在 " + fmtAperture(result.aperture) + "、" + fmtStops(distance) + " 米时，全功率仍大约欠 " + fmtStops(-match) + " 档。靠近一点、提高 ISO，或开大光圈。" + sync;
+    } else {
+      summary = "全功率大约适合 " + fmtAperture(full) + "。要和现场光圈一致，闪光大约减 " + fmtStops(match) + " 档。做补光再减 1 档，大约减 " + fmtStops(fill) + " 档，或把闪光补偿设为 −1。" + (place ? "距离按灯头到主体算。" : "距离按相机到主体算。") + sync;
+    }
+    return { fullPowerAperture: full, matchPowerStops: match, fillPowerStops: fill, fillCompensation: -1, needsHighSpeedSync: hss, summary };
+  }
+
+  function bracketPlan(request, shot, language) {
+    const wide = ["landscape", "architecture", "night", "wedding"].indexOf(request.sceneID) >= 0 || request.backlight || request.weather === "snow";
+    if (!wide) return null;
+    const step = (request.backlight || request.weather === "snow") ? 1 : 2 / 3;
+    const meter = shot.usesAutoISO || shot.mode === "aperture" || shot.mode === "shutter" || shot.mode === "program";
+    const values = [-step, 0, step].map((offset) => {
+      if (meter) {
+        if (Math.abs(offset) < 0.05) return "0";
+        return (offset > 0 ? "+" : "−") + fmtStops(Math.abs(offset));
+      }
+      return fmtShutter(snapShutterNearest(shot.result.shutter / Math.pow(2, offset)));
+    });
+    const reason = language === "en"
+      ? (meter
+        ? "This scene has a wide brightness range. Shoot three frames, " + fmtStops(step) + " stops apart, by changing exposure compensation. Keep aperture and the ISO ceiling fixed."
+        : "This scene has a wide brightness range. Shoot three frames, " + fmtStops(step) + " stops apart, by changing the shutter. Keep aperture and ISO fixed.")
+      : (meter
+        ? "这个场景明暗跨度大。用曝光补偿拍三张，间隔 " + fmtStops(step) + " 档。光圈和自动 ISO 上限不要跟着改。"
+        : "这个场景明暗跨度大。用快门拍三张，间隔 " + fmtStops(step) + " 档。光圈和 ISO 保持不变。");
+    return { frames: 3, step, dial: meter ? (language === "en" ? "exposure compensation" : "曝光补偿") : (language === "en" ? "shutter" : "快门"), values, reason };
+  }
+
+  function histogramSketch(request, error) {
+    const values = [];
+    const center = 11 + error * 2;
+    const highlight = (request.backlight || request.weather === "snow") ? 4.5 : 0;
+    for (let index = 0; index < 24; index++) {
+      const subject = Math.exp(-Math.pow(index - center, 2) / 18);
+      const bright = highlight > 0 ? Math.exp(-Math.pow(index - (20 + highlight * 0.2), 2) / 8) * 0.85 : 0;
+      const night = (request.light === "night" || request.light === "darkSky" || request.light === "indoorDim") ? Math.exp(-Math.pow(index - 4, 2) / 10) * 0.7 : 0;
+      values.push(subject + bright + night);
+    }
+    const peak = Math.max.apply(null, values) || 1;
+    return values.map((value) => value / peak);
   }
 
   function solve(request, profile) {
@@ -361,7 +496,8 @@
     const incident = ambient.ev + (profile.exposureBias || 0);
     const bias = meterBias(request.weather, backlightApplied);
     const motionLimit = motionDuration(profile.motion && profile.motion[request.motion], focal, crop);
-    const handholdLimit = handheld ? handholdShutter(focal, crop, STOPS[request.stabilization] || 0) : null;
+    const stabStops = request.stabilizationStops == null ? (STOPS[request.stabilization] || 0) : request.stabilizationStops;
+    const handholdLimit = handheld ? handholdShutter(focal, crop, stabStops) : null;
     const stars = starLimit(focal, crop);
     const vibration = 1 / Math.max(focal * crop, 1);
 
@@ -511,18 +647,20 @@
       shZh = "月面按日光来曝光，但 " + fmtMm(shot.focal) + " mm（等效 " + equiv + " mm）即使上脚架也不宜慢于倒数法则。快门是 " + shown + "，不够的亮度用 ISO 补。";
       shEn = "The moon is a daylight exposure, but " + equiv + " mm equivalent should still respect the reciprocal rule. Shutter is " + shown + ".";
     } else if (shot.profile.policy === "tripodStill" && shot.request.support === "tripod") {
-      shZh = "脚架上快门可以变长。光圈停在景深合适的一档、ISO 尽量 100，算出来是 " + shown + "。超过 1 秒就用 2 秒延时或快门线。";
-      shEn = "On a tripod the shutter can run long. With ISO near 100, that is " + shown + ".";
+      shZh = "脚架上快门可以变长。光圈停在景深合适的一档、ISO 尽量 " + Math.round(shot.request.baseISO || 100) + "，算出来是 " + shown + "。超过 1 秒就用 2 秒延时或快门线。";
+      shEn = "On a tripod the shutter can run long. With ISO near " + Math.round(shot.request.baseISO || 100) + ", that is " + shown + ".";
     } else {
       const motionText = shot.motionLimit == null ? null : fmtShutter(shot.motionLimit);
       const holdText = shot.handholdLimit == null ? null : fmtShutter(shot.handholdLimit);
       const spedUp = shot.bindingFloor != null && shot.result.shutter < shot.bindingFloor * 0.8;
-      const stops = fmtStops(STOPS[shot.request.stabilization] || 0);
+      const stops = fmtStops(shot.request.stabilizationStops == null ? (STOPS[shot.request.stabilization] || 0) : shot.request.stabilizationStops);
       let hold = shot.request.support === "handheld"
-        ? "手持 " + fmtMm(shot.focal) + " mm × 裁切 " + fmtMm(shot.crop) + "，等效 " + equiv + " mm。防抖只按保守 " + stops + " 档计算，安全快门约 " + (holdText || "—") + "。"
+        ? "手持 " + fmtMm(shot.focal) + " mm × 裁切 " + fmtMm(shot.crop) + "，等效 " + equiv + " mm。防抖按 " + stops + " 档计算，安全快门约 " + (holdText || "—") + "。"
         : "脚架承担了机身稳定，倒数法则不再限制快门。";
       let holdEn = shot.request.support === "handheld"
-        ? "Handheld " + fmtMm(shot.focal) + " mm is " + equiv + " mm equivalent. The safe shutter is about " + (holdText || "—") + "."
+        ? (Math.abs(shot.crop - 1) < 0.01
+          ? "Handheld " + fmtMm(shot.focal) + " mm. The safe shutter is about " + (holdText || "—") + "."
+          : "Handheld " + fmtMm(shot.focal) + " mm at " + fmtMm(shot.crop) + "× is " + equiv + " mm equivalent. The safe shutter is about " + (holdText || "—") + ".")
         : "The tripod takes care of camera shake.";
       const motion = motionText ? "主体动态要求大约 " + motionText + "，并且焦距越长越要快。" : "主体按静止处理，没有额外的动态快门。";
       const motionEn = motionText ? "Subject motion wants about " + motionText + "." : "The subject is treated as still.";
@@ -545,13 +683,14 @@
     items.push(advice("shutter", shutterTitleZh, shutterTitleEn, shown, shown, shZh, shEn, language));
 
     const autoMax = shot.usesAutoISO ? Math.min(shot.sensor.hard, Math.max(shot.sensor.ok, shot.result.iso)) : null;
+    const autoMin = Math.round(shot.request.baseISO || 100);
     if (shot.usesAutoISO && autoMax != null) {
       const ceiling = Math.round(autoMax);
       items.push(advice("iso", "感光度", "ISO",
-        "自动 100–" + ceiling + "（预计 " + Math.round(shot.result.iso) + "）",
-        "Auto 100–" + ceiling + " (about " + Math.round(shot.result.iso) + ")",
-        "预计此刻 " + fmtISO(shot.result.iso) + "。自动 ISO 上限放到 " + ceiling + "，是这块" + shot.sensor.zh + "还能用的范围。基础 ISO 按 100 估算。",
-        "Expect about " + fmtISO(shot.result.iso) + ". The Auto ISO ceiling is " + ceiling + " on this " + shot.sensor.en + " sensor. Base ISO is assumed to be 100.",
+        "自动 " + autoMin + "–" + ceiling + "（预计 " + Math.round(shot.result.iso) + "）",
+        "Auto " + autoMin + "–" + ceiling + " (about " + Math.round(shot.result.iso) + ")",
+        "预计此刻 " + fmtISO(shot.result.iso) + "。自动 ISO 从 " + autoMin + " 起，上限放到 " + ceiling + "，是这块" + shot.sensor.zh + "还能用的范围。",
+        "Expect about " + fmtISO(shot.result.iso) + ". Auto ISO starts at " + autoMin + ". The ceiling is " + ceiling + " on this " + shot.sensor.en + " sensor.",
         language));
     } else {
       items.push(advice("iso", "感光度", "ISO", fmtISO(shot.result.iso), fmtISO(shot.result.iso),
@@ -798,7 +937,7 @@
     }
     const profile = mergeProfile(normalizeProfile(scene.profile), (scene.variants || []).find((v) => v.id === request.variantID)?.profile);
     const variant = (scene.variants || []).find((v) => v.id === request.variantID) || null;
-    const shot = solve(request, profile);
+    const shot = applyBody(solve(request, profile));
     const achieved = meteredEV(shot.result.aperture, shot.result.shutter, shot.result.iso);
     const error = shot.desiredEV - achieved;
     return {
@@ -825,9 +964,13 @@
         wantsDeepDOF: shot.wantsDeepDOF,
         cleanISO: shot.sensor.clean,
         noisyISO: shot.sensor.ok,
+        fastestShutter: request.maxShutter || (1 / 8000),
         highlightSensitive: request.weather === "snow",
         handheld: request.support === "handheld",
       },
+      bracket: bracketPlan(request, shot, lang),
+      histogram: histogramSketch(request, error),
+      flash: flashAdvice(request, shot.result, lang),
     };
   }
 
@@ -970,6 +1113,6 @@
 
   return {
     recommend, search, adjust, makeRequest, sceneById, textOf, LABELS, fmtAperture, fmtShutter, fmtISO, fmtStops,
-    normalize,
+    normalize, applyLens, lensAperture,
   };
 });

@@ -12,6 +12,25 @@ const SYMBOLS = {
   "building.columns": "筑",
   sparkles: "花",
 };
+const SYMBOLS_EN = {
+  bird: "Bird",
+  pawprint: "Wildlife",
+  heart: "Wedding",
+  "mountain.2": "Landscape",
+  "figure.walk": "Street",
+  house: "Indoor",
+  "moon.stars": "Night",
+  "person.crop.rectangle": "Portrait",
+  sportscourt: "Sports",
+  "fork.knife": "Food",
+  "building.columns": "Architecture",
+  sparkles: "Fireworks",
+};
+
+function glyph(symbol) {
+  const table = state.language === "en" ? SYMBOLS_EN : SYMBOLS;
+  return table[symbol] || "·";
+}
 
 const COPY = {
   "zh-Hans": {
@@ -24,6 +43,34 @@ const COPY = {
     lang: "EN",
     recommend: "查看推荐参数",
     back: "返回",
+    favorites: "收藏",
+    saveFavorite: "收藏这组",
+    saved: "已收藏",
+    deleteFavorite: "删除",
+    lenses: "我的镜头",
+    addLens: "添加镜头",
+    lensName: "镜头名称",
+    useLens: "使用镜头",
+    noLens: "不指定镜头",
+    baseISO: "基础 ISO",
+    trustedStops: "实测防抖档数",
+    useMeasured: "使用实测档数",
+    maxShutter: "最高快门",
+    syncSpeed: "闪光同步速度",
+    flash: "闪光灯",
+    flashOn: "使用闪光",
+    onCamera: "机顶",
+    offCamera: "离机",
+    guideNumber: "闪光指数（ISO 100，米）",
+    flashDistance: "闪光到主体（米）",
+    modifier: "柔光损失（档）",
+    bracket: "包围曝光",
+    histogram: "示意直方图",
+    histogramNote: "这是按推荐曝光画的示意，不是相机测到的直方图。",
+    wide: "广角",
+    tele: "长焦",
+    wideAperture: "广角光圈",
+    teleAperture: "长焦光圈",
     variant: "拍法",
     light: "光线",
     weather: "天气",
@@ -52,10 +99,10 @@ const COPY = {
     brighter: (s) => "比推荐亮 " + s + " 档",
     darker: (s) => "比推荐暗 " + s + " 档",
     gearTitle: "记住我的机身",
-    gearNote: "画幅和防抖硬件会带到每个场景。防抖开不开，由推荐结果按脚架或手持来决定。",
+    gearNote: "画幅、基础 ISO、防抖和镜头会带到每个场景。防抖开不开，由推荐结果按脚架或手持来决定。",
     done: "完成",
     reset: "恢复推荐",
-    disclaimer: "推荐值是起点，以直方图为准。基础 ISO 按 100，防抖只计保守档数，APS-C 按 1.5 倍裁切。不含闪光灯。",
+    disclaimer: "推荐值是起点，以直方图为准。基础 ISO 默认 100，可在器材里改。防抖默认按保守档数，也可以改成你实测的档数。APS-C 按 1.5 倍裁切。闪光按你填的指数计算。",
     phone: "用 Safari 打开后，点分享，再选「添加到主屏幕」，下次可以像 App 一样打开。",
     shutter: "快门",
     iso: "ISO",
@@ -69,8 +116,36 @@ const COPY = {
     empty: "No matches. Try a scene name or pinyin such as feiniao.",
     gear: "Gear",
     lang: "中文",
-    recommend: "Show the setup",
+    recommend: "See recommended settings",
     back: "Back",
+    favorites: "Saved setups",
+    saveFavorite: "Save this setup",
+    saved: "Saved",
+    deleteFavorite: "Delete",
+    lenses: "My lenses",
+    addLens: "Add a lens",
+    lensName: "Lens name",
+    useLens: "Use lens",
+    noLens: "No saved lens",
+    baseISO: "Base ISO",
+    trustedStops: "Measured stabilization stops",
+    useMeasured: "Use measured stops",
+    maxShutter: "Fastest shutter",
+    syncSpeed: "Flash sync speed",
+    flash: "Flash",
+    flashOn: "Use flash",
+    onCamera: "On camera",
+    offCamera: "Off camera",
+    guideNumber: "Guide number (ISO 100, meters)",
+    flashDistance: "Flash-to-subject distance (m)",
+    modifier: "Modifier loss (stops)",
+    bracket: "Bracketing",
+    histogram: "Exposure sketch",
+    histogramNote: "This sketch follows the recommended exposure. It is not a histogram read from the camera.",
+    wide: "Wide",
+    tele: "Tele",
+    wideAperture: "Wide aperture",
+    teleAperture: "Tele aperture",
     variant: "Approach",
     light: "Light",
     weather: "Weather",
@@ -90,7 +165,7 @@ const COPY = {
     keep: "Keep the same exposure",
     compensate: "Compensate with",
     wider: "Open",
-    smaller: "Stop",
+    smaller: "Stop down",
     faster: "Faster",
     slower: "Slower",
     higher: "Higher",
@@ -99,10 +174,10 @@ const COPY = {
     brighter: (s) => s + " stops brighter than recommended",
     darker: (s) => s + " stops darker than recommended",
     gearTitle: "Remember my camera",
-    gearNote: "Sensor and stabilization hardware carry into every scene. The setup still decides whether to turn stabilization on.",
+    gearNote: "Sensor, base ISO, stabilization, and saved lenses carry into every scene. The recommendation still decides whether stabilization should be on.",
     done: "Done",
     reset: "Reset",
-    disclaimer: "Treat this as a starting point and check the histogram. Base ISO is 100, stabilization credit is conservative, and APS-C crop is 1.5×. Flash is not calculated.",
+    disclaimer: "Use this as a starting point, then check the histogram. The default base ISO is 100, stabilization credit stays conservative unless you enter your own stops, and APS-C is treated as a 1.5× crop. Flash numbers assume the guide number you entered.",
     phone: "In Safari, share this page and choose Add to Home Screen.",
     shutter: "Shutter",
     iso: "ISO",
@@ -115,6 +190,7 @@ const state = {
   catalog: null,
   language: localStorage.getItem("jingcan.lang") || "zh-Hans",
   gear: readGear(),
+  favorites: readFavorites(),
   screen: "home",
   query: "",
   scene: null,
@@ -125,15 +201,55 @@ const state = {
   keep: true,
   compensate: "shutter",
   gearOpen: false,
+  savedFlash: false,
 };
+
+function defaultFlash() {
+  return { enabled: false, placement: "onCamera", guideNumber: 40, distanceMeters: 3, modifierStops: 0 };
+}
 
 function readGear() {
   try {
     const raw = JSON.parse(localStorage.getItem("jingcan.gear") || "{}");
-    return { sensor: raw.sensor || "", stabilization: raw.stabilization || "" };
+    return {
+      sensor: raw.sensor || "",
+      stabilization: raw.stabilization || "",
+      baseISO: raw.baseISO || 100,
+      stabilizationStops: raw.stabilizationStops == null ? null : raw.stabilizationStops,
+      maxShutter: raw.maxShutter || (1 / 8000),
+      syncSpeed: raw.syncSpeed || (1 / 200),
+      lenses: Array.isArray(raw.lenses) ? raw.lenses : [],
+      flash: Object.assign(defaultFlash(), raw.flash || {}),
+    };
   } catch (error) {
-    return { sensor: "", stabilization: "" };
+    return {
+      sensor: "",
+      stabilization: "",
+      baseISO: 100,
+      stabilizationStops: null,
+      maxShutter: 1 / 8000,
+      syncSpeed: 1 / 200,
+      lenses: [],
+      flash: defaultFlash(),
+    };
   }
+}
+
+function readFavorites() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("jingcan.favorites") || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveGear() {
+  localStorage.setItem("jingcan.gear", JSON.stringify(state.gear));
+}
+
+function saveFavorites() {
+  localStorage.setItem("jingcan.favorites", JSON.stringify(state.favorites));
 }
 
 function t() { return COPY[state.language] || COPY["zh-Hans"]; }
@@ -148,7 +264,23 @@ function gearForRequest() {
   return {
     sensor: state.gear.sensor || null,
     stabilization: state.gear.stabilization || null,
+    baseISO: state.gear.baseISO || 100,
+    stabilizationStops: state.gear.stabilizationStops,
+    maxShutter: state.gear.maxShutter || (1 / 8000),
+    syncSpeed: state.gear.syncSpeed || (1 / 200),
+    lenses: state.gear.lenses || [],
+    flash: state.gear.flash || defaultFlash(),
   };
+}
+
+function selectedLens() {
+  if (!state.request || !state.request.lensID) return null;
+  return (state.gear.lenses || []).find((lens) => lens.id === state.request.lensID) || null;
+}
+
+function applySelectedLens() {
+  const lens = selectedLens();
+  if (lens) Jingcan.applyLens(state.request, lens);
 }
 
 function openScene(scene, preset) {
@@ -169,8 +301,20 @@ function recommend() {
   state.current = Object.assign({}, state.rec.exposure);
   state.trade = null;
   state.keep = true;
+  state.savedFlash = false;
   state.screen = "result";
   render(true);
+}
+
+function openFavorite(favorite) {
+  const scene = Jingcan.sceneById(state.catalog, favorite.request.sceneID);
+  if (!scene) return;
+  state.scene = scene;
+  state.preset = null;
+  state.request = Object.assign({}, favorite.request, {
+    flash: Object.assign(defaultFlash(), favorite.request.flash || {}),
+  });
+  recommend();
 }
 
 function setRequest(key, value) {
@@ -232,6 +376,9 @@ function renderHome(root) {
   lang.addEventListener("click", () => {
     state.language = state.language === "en" ? "zh-Hans" : "en";
     localStorage.setItem("jingcan.lang", state.language);
+    if (state.screen === "result" && state.request) {
+      state.rec = Jingcan.recommend(state.catalog, state.request, state.language);
+    }
     render();
   });
   const gear = el("button", "icon-btn", copy.gear);
@@ -268,7 +415,7 @@ function fillHomeResults(results) {
       const button = el("button", "hit");
       button.type = "button";
       button.append(
-        el("div", "glyph", SYMBOLS[hit.symbol] || "·"),
+        el("div", "glyph", glyph(hit.symbol)),
         el("strong", null, hit.title),
         el("span", null, hit.subtitle)
       );
@@ -286,6 +433,29 @@ function fillHomeResults(results) {
     return;
   }
 
+  if (state.favorites.length) {
+    results.append(el("div", "section", copy.favorites));
+    const saved = el("div", "hits");
+    state.favorites.forEach((favorite) => {
+      const row = el("div", "fav");
+      const open = el("button", "hit");
+      open.type = "button";
+      const scene = Jingcan.sceneById(state.catalog, favorite.request.sceneID);
+      open.append(el("strong", null, favorite.name), el("span", null, scene ? Jingcan.textOf(scene.name, state.language) : favorite.request.sceneID));
+      open.addEventListener("click", () => openFavorite(favorite));
+      const remove = el("button", "ghost", copy.deleteFavorite);
+      remove.type = "button";
+      remove.addEventListener("click", () => {
+        state.favorites = state.favorites.filter((item) => item.id !== favorite.id);
+        saveFavorites();
+        render();
+      });
+      row.append(open, remove);
+      saved.append(row);
+    });
+    results.append(saved);
+  }
+
   const groups = ["nature", "people", "places", "detail"];
   groups.forEach((category) => {
     const scenes = state.catalog.scenes.filter((scene) => scene.category === category);
@@ -296,7 +466,7 @@ function fillHomeResults(results) {
       const button = el("button", "card");
       button.type = "button";
       button.append(
-        el("div", "glyph", SYMBOLS[scene.symbol] || "·"),
+        el("div", "glyph", glyph(scene.symbol)),
         el("strong", null, Jingcan.textOf(scene.name, state.language)),
         el("span", null, Jingcan.textOf(scene.summary, state.language))
       );
@@ -354,6 +524,27 @@ function renderSetup(root) {
   chipRow(root, "support", Object.keys(labels().support), request.support);
 
   const crop = request.sensor === "apsc" ? 1.5 : request.sensor === "m43" ? 2 : 1;
+  if ((state.gear.lenses || []).length) {
+    root.append(el("label", "field", copy.useLens));
+    const lensRow = el("div", "chips");
+    const none = el("button", "chip" + (!request.lensID ? " on" : ""), copy.noLens);
+    none.type = "button";
+    none.addEventListener("click", () => {
+      state.request.lensID = null;
+      render();
+    });
+    lensRow.append(none);
+    state.gear.lenses.forEach((lens) => {
+      const button = el("button", "chip" + (request.lensID === lens.id ? " on" : ""), lens.name);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        Jingcan.applyLens(state.request, lens);
+        render();
+      });
+      lensRow.append(button);
+    });
+    root.append(lensRow);
+  }
   root.append(el("label", "field", copy.focal));
   const focal = el("div", "focal");
   const slider = document.createElement("input");
@@ -367,9 +558,11 @@ function renderSetup(root) {
   slider.addEventListener("input", () => {
     const value = Math.round(Math.exp(minLog + (Number(slider.value) / 1000) * (maxLog - minLog)));
     state.request.focalLength = value;
-    focalLabel.textContent = value + " mm";
-    equiv.textContent = copy.equiv(Math.round(value * crop));
+    applySelectedLens();
+    focalLabel.textContent = Math.round(state.request.focalLength) + " mm";
+    equiv.textContent = copy.equiv(Math.round(state.request.focalLength * crop));
   });
+  slider.addEventListener("change", () => render());
   focal.append(slider, focalLabel);
   const equiv = el("p", "summary", copy.equiv(Math.round(request.focalLength * crop)));
   root.append(focal, equiv);
@@ -399,6 +592,42 @@ function renderSetup(root) {
   const wrap = el("div", "chips");
   wrap.append(backlit);
   root.append(el("label", "field", copy.backlight), wrap);
+
+  if (!state.request.flash) state.request.flash = defaultFlash();
+  root.append(el("label", "field", copy.flash));
+  const flashToggle = el("button", "chip" + (state.request.flash.enabled ? " on" : ""), copy.flashOn);
+  flashToggle.type = "button";
+  flashToggle.addEventListener("click", () => {
+    state.request.flash.enabled = !state.request.flash.enabled;
+    render();
+  });
+  const flashWrap = el("div", "chips");
+  flashWrap.append(flashToggle);
+  root.append(flashWrap);
+  if (state.request.flash.enabled) {
+    const place = el("div", "chips");
+    [["onCamera", copy.onCamera], ["offCamera", copy.offCamera]].forEach((item) => {
+      const button = el("button", "chip" + (state.request.flash.placement === item[0] ? " on" : ""), item[1]);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        state.request.flash.placement = item[0];
+        state.gear.flash = Object.assign(defaultFlash(), state.request.flash, { enabled: false });
+        saveGear();
+        render();
+      });
+      place.append(button);
+    });
+    root.append(place);
+    root.append(stepper(copy.guideNumber, state.request.flash.guideNumber, 10, 80, 1, (value) => {
+      state.request.flash.guideNumber = value;
+    }));
+    root.append(stepper(copy.flashDistance, state.request.flash.distanceMeters, 0.5, 20, 0.5, (value) => {
+      state.request.flash.distanceMeters = value;
+    }));
+    root.append(stepper(copy.modifier, state.request.flash.modifierStops, 0, 3, 0.5, (value) => {
+      state.request.flash.modifierStops = value;
+    }));
+  }
 
   const bar = el("div", "sticky");
   const go = el("button", "primary", copy.recommend);
@@ -438,6 +667,41 @@ function renderResult(root) {
   }
 
   (rec.warnings || []).forEach((warning) => root.append(el("p", "warn", warning.message)));
+
+  if (rec.histogram && rec.histogram.length) {
+    root.append(el("div", "why", copy.histogram));
+    const bars = el("div", "histo");
+    rec.histogram.forEach((value) => {
+      const bar = el("span");
+      bar.style.height = Math.max(4, Math.round(72 * value)) + "px";
+      bars.append(bar);
+    });
+    root.append(bars, el("p", "reason", copy.histogramNote));
+  }
+  if (rec.bracket) {
+    root.append(el("div", "why", copy.bracket));
+    root.append(el("p", "bracket", rec.bracket.values.join("    ")));
+    root.append(el("p", "reason", rec.bracket.reason));
+  }
+  if (rec.flash) {
+    root.append(el("div", "why", copy.flash));
+    root.append(el("p", "reason", rec.flash.summary));
+  }
+  const save = el("button", "ghost save", state.savedFlash ? copy.saved : copy.saveFavorite);
+  save.type = "button";
+  save.addEventListener("click", () => {
+    const name = rec.variantTitle ? rec.sceneTitle + " · " + rec.variantTitle : rec.sceneTitle;
+    state.favorites.unshift({
+      id: String(Date.now()),
+      name,
+      savedAt: new Date().toISOString(),
+      request: JSON.parse(JSON.stringify(state.request)),
+    });
+    saveFavorites();
+    state.savedFlash = true;
+    render();
+  });
+  root.append(save);
 
   root.append(el("div", "why", copy.why));
   rec.parameters.forEach((item) => {
@@ -509,6 +773,33 @@ function dial(parent, label, plus, minus, change, up, down) {
   parent.append(row);
 }
 
+function stepper(label, value, min, max, step, onChange) {
+  const row = el("div", "stepper");
+  const shown = el("span", null, label + " " + trimNumber(value));
+  const minus = el("button", "step", "−");
+  const plus = el("button", "step", "+");
+  minus.type = "button";
+  plus.type = "button";
+  minus.addEventListener("click", () => {
+    onChange(Math.max(min, Math.round((value - step) * 10) / 10));
+    state.gear.flash = Object.assign(defaultFlash(), state.request && state.request.flash ? state.request.flash : state.gear.flash, { enabled: false });
+    saveGear();
+    render();
+  });
+  plus.addEventListener("click", () => {
+    onChange(Math.min(max, Math.round((value + step) * 10) / 10));
+    state.gear.flash = Object.assign(defaultFlash(), state.request && state.request.flash ? state.request.flash : state.gear.flash, { enabled: false });
+    saveGear();
+    render();
+  });
+  row.append(shown, minus, plus);
+  return row;
+}
+
+function trimNumber(value) {
+  return Math.abs(value - Math.round(value)) < 0.05 ? String(Math.round(value)) : value.toFixed(1);
+}
+
 function renderGear(root) {
   const copy = t();
   const back = el("div", "sheet-back");
@@ -532,22 +823,139 @@ function renderGear(root) {
     stabs.append(button);
   });
   sheet.append(stabs);
+
+  sheet.append(el("label", "field", copy.baseISO));
+  const isos = el("div", "chips");
+  [64, 100, 200, 400].forEach((iso) => {
+    const button = el("button", "chip" + (state.gear.baseISO === iso ? " on" : ""), String(iso));
+    button.type = "button";
+    button.addEventListener("click", () => { state.gear.baseISO = iso; render(); });
+    isos.append(button);
+  });
+  sheet.append(isos);
+
+  const measured = el("button", "chip" + (state.gear.stabilizationStops != null ? " on" : ""), copy.useMeasured);
+  measured.type = "button";
+  measured.addEventListener("click", () => {
+    state.gear.stabilizationStops = state.gear.stabilizationStops == null ? 3 : null;
+    render();
+  });
+  const measuredWrap = el("div", "chips");
+  measuredWrap.append(measured);
+  sheet.append(el("label", "field", copy.trustedStops), measuredWrap);
+  if (state.gear.stabilizationStops != null) {
+    sheet.append(gearStepper(copy.trustedStops, state.gear.stabilizationStops, 0, 8, 0.5, (value) => {
+      state.gear.stabilizationStops = value;
+    }));
+  }
+
+  sheet.append(el("label", "field", copy.maxShutter));
+  const shutters = el("div", "chips");
+  [["1/4000", 1 / 4000], ["1/8000", 1 / 8000]].forEach((item) => {
+    const button = el("button", "chip" + (Math.abs(state.gear.maxShutter - item[1]) < 1e-9 ? " on" : ""), item[0]);
+    button.type = "button";
+    button.addEventListener("click", () => { state.gear.maxShutter = item[1]; render(); });
+    shutters.append(button);
+  });
+  sheet.append(shutters);
+
+  sheet.append(el("label", "field", copy.syncSpeed));
+  const syncs = el("div", "chips");
+  [["1/160", 1 / 160], ["1/200", 1 / 200], ["1/250", 1 / 250]].forEach((item) => {
+    const button = el("button", "chip" + (Math.abs(state.gear.syncSpeed - item[1]) < 1e-9 ? " on" : ""), item[0]);
+    button.type = "button";
+    button.addEventListener("click", () => { state.gear.syncSpeed = item[1]; render(); });
+    syncs.append(button);
+  });
+  sheet.append(syncs);
+
+  sheet.append(el("label", "field", copy.lenses));
+  (state.gear.lenses || []).forEach((lens) => {
+    const row = el("div", "fav");
+    row.append(el("span", "lens-line", lens.name + "  " + Math.round(lens.focalMin) + "–" + Math.round(lens.focalMax) + " mm"));
+    const remove = el("button", "ghost", copy.deleteFavorite);
+    remove.type = "button";
+    remove.addEventListener("click", () => {
+      state.gear.lenses = state.gear.lenses.filter((item) => item.id !== lens.id);
+      render();
+    });
+    row.append(remove);
+    sheet.append(row);
+  });
+  if (!state.lensDraft) {
+    state.lensDraft = { name: "", focalMin: 24, focalMax: 70, apertureWide: 2.8, apertureTele: 2.8 };
+  }
+  const name = el("input", "search");
+  name.placeholder = copy.lensName;
+  name.value = state.lensDraft.name;
+  name.addEventListener("input", () => { state.lensDraft.name = name.value; });
+  sheet.append(name);
+  sheet.append(gearStepper(copy.wide + " mm", state.lensDraft.focalMin, 8, state.lensDraft.focalMax, 1, (value) => { state.lensDraft.focalMin = value; }));
+  sheet.append(gearStepper(copy.tele + " mm", state.lensDraft.focalMax, state.lensDraft.focalMin, 800, 1, (value) => { state.lensDraft.focalMax = value; }));
+  sheet.append(gearStepper(copy.wideAperture, state.lensDraft.apertureWide, 0.95, 8, 0.1, (value) => { state.lensDraft.apertureWide = value; }));
+  sheet.append(gearStepper(copy.teleAperture, state.lensDraft.apertureTele, 0.95, 8, 0.1, (value) => { state.lensDraft.apertureTele = value; }));
+  const add = el("button", "ghost", copy.addLens);
+  add.type = "button";
+  add.addEventListener("click", () => {
+    const lensName = (state.lensDraft.name || "").trim();
+    if (!lensName) return;
+    state.gear.lenses = state.gear.lenses || [];
+    state.gear.lenses.push({
+      id: String(Date.now()),
+      name: lensName,
+      focalMin: state.lensDraft.focalMin,
+      focalMax: state.lensDraft.focalMax,
+      apertureWide: state.lensDraft.apertureWide,
+      apertureTele: state.lensDraft.apertureTele,
+    });
+    state.lensDraft.name = "";
+    render();
+  });
+  sheet.append(add);
+
   const done = el("button", "primary", copy.done);
   done.type = "button";
   done.addEventListener("click", () => {
-    localStorage.setItem("jingcan.gear", JSON.stringify(state.gear));
+    saveGear();
     state.gearOpen = false;
+    if (state.screen === "setup" && state.scene) {
+      state.request = Jingcan.makeRequest(state.scene, {
+        variantID: state.request && state.request.variantID,
+        preset: state.preset,
+        gear: gearForRequest(),
+      });
+    }
     render();
   });
   sheet.append(done);
   back.addEventListener("click", (event) => {
     if (event.target === back) {
+      saveGear();
       state.gearOpen = false;
       render();
     }
   });
   back.append(sheet);
   root.append(back);
+}
+
+function gearStepper(label, value, min, max, step, onChange) {
+  const row = el("div", "stepper");
+  const shown = el("span", null, label + " " + trimNumber(value));
+  const minus = el("button", "step", "−");
+  const plus = el("button", "step", "+");
+  minus.type = "button";
+  plus.type = "button";
+  minus.addEventListener("click", () => {
+    onChange(Math.max(min, Math.round((value - step) * 10) / 10));
+    render();
+  });
+  plus.addEventListener("click", () => {
+    onChange(Math.min(max, Math.round((value + step) * 10) / 10));
+    render();
+  });
+  row.append(shown, minus, plus);
+  return row;
 }
 
 fetch("catalog.json")

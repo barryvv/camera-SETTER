@@ -602,10 +602,43 @@ extension ConditionDefaults {
 public struct GearPreference: Codable, Equatable, Hashable, Sendable {
     public var sensor: SensorFormat?
     public var stabilization: Stabilization?
+    public var baseISO: Double
+    public var stabilizationStops: Double?
+    public var maxShutter: Double
+    public var syncSpeed: Double
+    public var lenses: [SavedLens]
+    public var flash: FlashSetup
 
-    public init(sensor: SensorFormat? = nil, stabilization: Stabilization? = nil) {
+    public init(
+        sensor: SensorFormat? = nil,
+        stabilization: Stabilization? = nil,
+        baseISO: Double = 100,
+        stabilizationStops: Double? = nil,
+        maxShutter: Double = 1.0 / 8000,
+        syncSpeed: Double = 1.0 / 200,
+        lenses: [SavedLens] = [],
+        flash: FlashSetup = FlashSetup()
+    ) {
         self.sensor = sensor
         self.stabilization = stabilization
+        self.baseISO = baseISO
+        self.stabilizationStops = stabilizationStops
+        self.maxShutter = maxShutter
+        self.syncSpeed = syncSpeed
+        self.lenses = lenses
+        self.flash = flash
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sensor = try container.decodeIfPresent(SensorFormat.self, forKey: .sensor)
+        stabilization = try container.decodeIfPresent(Stabilization.self, forKey: .stabilization)
+        baseISO = try container.decodeIfPresent(Double.self, forKey: .baseISO) ?? 100
+        stabilizationStops = try container.decodeIfPresent(Double.self, forKey: .stabilizationStops)
+        maxShutter = try container.decodeIfPresent(Double.self, forKey: .maxShutter) ?? (1.0 / 8000)
+        syncSpeed = try container.decodeIfPresent(Double.self, forKey: .syncSpeed) ?? (1.0 / 200)
+        lenses = try container.decodeIfPresent([SavedLens].self, forKey: .lenses) ?? []
+        flash = try container.decodeIfPresent(FlashSetup.self, forKey: .flash) ?? FlashSetup()
     }
 }
 
@@ -621,6 +654,12 @@ public struct ShootingRequest: Codable, Equatable, Hashable, Sendable {
     public var sensor: SensorFormat
     public var backlight: Bool
     public var stabilization: Stabilization
+    public var baseISO: Double
+    public var stabilizationStops: Double?
+    public var maxShutter: Double
+    public var syncSpeed: Double
+    public var flash: FlashSetup
+    public var lensID: String?
 
     public init(
         sceneID: String,
@@ -633,7 +672,13 @@ public struct ShootingRequest: Codable, Equatable, Hashable, Sendable {
         maxAperture: Double,
         sensor: SensorFormat,
         backlight: Bool,
-        stabilization: Stabilization
+        stabilization: Stabilization,
+        baseISO: Double = 100,
+        stabilizationStops: Double? = nil,
+        maxShutter: Double = 1.0 / 8000,
+        syncSpeed: Double = 1.0 / 200,
+        flash: FlashSetup = FlashSetup(),
+        lensID: String? = nil
     ) {
         self.sceneID = sceneID
         self.variantID = variantID
@@ -646,7 +691,19 @@ public struct ShootingRequest: Codable, Equatable, Hashable, Sendable {
         self.sensor = sensor
         self.backlight = backlight
         self.stabilization = stabilization
+        self.baseISO = baseISO
+        self.stabilizationStops = stabilizationStops
+        self.maxShutter = maxShutter
+        self.syncSpeed = syncSpeed
+        self.flash = flash
+        self.lensID = lensID
     }
+
+    public var trustedStabilizationStops: Double {
+        stabilizationStops ?? stabilization.conservativeStops
+    }
+
+    public var isoScale: Double { max(baseISO, 1) / 100 }
 }
 
 // MARK: - Catalog documents
@@ -797,7 +854,7 @@ public struct ShootingScene: Codable, Equatable, Identifiable, Sendable {
         if let stabilization = gear.stabilization {
             conditions.stabilization = stabilization
         }
-        return ShootingRequest(
+        var request = ShootingRequest(
             sceneID: id,
             variantID: variant(id: chosenVariant)?.id,
             light: conditions.light,
@@ -808,8 +865,18 @@ public struct ShootingScene: Codable, Equatable, Identifiable, Sendable {
             maxAperture: conditions.maxAperture,
             sensor: conditions.sensor,
             backlight: conditions.backlight,
-            stabilization: conditions.stabilization
+            stabilization: conditions.stabilization,
+            baseISO: gear.baseISO,
+            stabilizationStops: gear.stabilizationStops,
+            maxShutter: gear.maxShutter,
+            syncSpeed: gear.syncSpeed,
+            flash: gear.flash
         )
+        request.flash.enabled = false
+        if let lens = gear.lenses.first {
+            request.apply(lens: lens)
+        }
+        return request
     }
 }
 
@@ -1022,6 +1089,9 @@ public struct Recommendation: Equatable, Sendable {
     public var warnings: [PhotoWarning]
     public var context: ExposureContext
     public var summary: String
+    public var bracket: BracketPlan?
+    public var histogram: [Double]
+    public var flash: FlashAdvice?
 
     /// Positive means the rounded settings are brighter than the target exposure.
     public var exposureErrorStops: Double { targetEV - achievedEV }
@@ -1041,7 +1111,10 @@ public struct Recommendation: Equatable, Sendable {
         tips: [String],
         warnings: [PhotoWarning],
         context: ExposureContext,
-        summary: String
+        summary: String,
+        bracket: BracketPlan? = nil,
+        histogram: [Double] = [],
+        flash: FlashAdvice? = nil
     ) {
         self.sceneTitle = sceneTitle
         self.variantTitle = variantTitle
@@ -1058,6 +1131,9 @@ public struct Recommendation: Equatable, Sendable {
         self.warnings = warnings
         self.context = context
         self.summary = summary
+        self.bracket = bracket
+        self.histogram = histogram
+        self.flash = flash
     }
 
     public func parameter(_ id: String) -> ParameterAdvice? {

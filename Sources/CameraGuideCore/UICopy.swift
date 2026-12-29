@@ -117,9 +117,9 @@ public enum UICopy {
         zh: "先选场景，再对上光线。每一档参数都告诉你为什么。",
         en: "Pick a scene, match the light. Every setting comes with a reason."
     )
-    public static let searchPlaceholder = Loc(zh: "搜索场景或关键词，如飞鸟、逆光人像、雪景", en: "Search scenes or keywords")
-    public static let searchEmpty = Loc(zh: "没有匹配的场景。试试「飞鸟」「烟花」或拼音 feiniao。", en: "No matches. Try a scene name or pinyin such as feiniao.")
-    public static let recommend = Loc(zh: "查看推荐参数", en: "Show the setup")
+    public static let searchPlaceholder = Loc(zh: "搜索场景或关键词，如飞鸟、逆光人像、雪景", en: "Search scenes or keywords, such as birds in flight")
+    public static let searchEmpty = Loc(zh: "没有匹配的场景。试试「飞鸟」「烟花」或拼音 feiniao。", en: "No matching scene. Try birds in flight, fireworks, or the pinyin feiniao.")
+    public static let recommend = Loc(zh: "查看推荐参数", en: "See recommended settings")
     public static let reset = Loc(zh: "恢复推荐", en: "Reset")
     public static let keepExposure = Loc(zh: "保持曝光不变", en: "Keep the same exposure")
     public static let compensateWith = Loc(zh: "用哪一项补偿", en: "Compensate with")
@@ -138,7 +138,7 @@ public enum UICopy {
     public static let gearTitle = Loc(zh: "记住我的机身", en: "Remember my camera")
     public static let gearNote = Loc(
         zh: "画幅和防抖硬件会带到每个场景。防抖开不开，由推荐结果按脚架或手持来决定。",
-        en: "Sensor and stabilization hardware carry into every scene. The setup still decides whether to turn stabilization on."
+        en: "Sensor, stabilization, base ISO, and saved lenses carry into every scene. The recommendation still decides whether stabilization should be on."
     )
     public static let gearButton = Loc(zh: "器材", en: "Gear")
     public static let done = Loc(zh: "完成", en: "Done")
@@ -152,11 +152,11 @@ public enum UICopy {
     public static let sceneBadge = Loc(zh: "场景", en: "Scene")
     public static let presetBadge = Loc(zh: "组合", en: "Setup")
     public static let disclaimer = Loc(
-        zh: "推荐值是起点，以直方图为准。基础 ISO 按 100，防抖只计保守档数，APS-C 按 1.5 倍裁切。不含闪光灯。",
-        en: "Treat this as a starting point and check the histogram. Base ISO is 100, stabilization credit is conservative, and APS-C crop is 1.5×. Flash is not calculated."
+        zh: "推荐值是起点，以直方图为准。基础 ISO 默认 100，可在器材里改。防抖默认按保守档数，也可以改成你实测的档数。APS-C 按 1.5 倍裁切。闪光按你填的指数计算。",
+        en: "Use this as a starting point, then check the histogram. The default base ISO is 100, stabilization credit stays conservative unless you enter your own stops, and APS-C is treated as a 1.5× crop. Flash numbers assume the guide number you entered."
     )
     public static let wider = Loc(zh: "开大", en: "Open")
-    public static let smaller = Loc(zh: "收小", en: "Stop")
+    public static let smaller = Loc(zh: "收小", en: "Stop down")
     public static let slower = Loc(zh: "更慢", en: "Slower")
     public static let faster = Loc(zh: "更快", en: "Faster")
     public static let lower = Loc(zh: "降低", en: "Lower")
@@ -165,6 +165,29 @@ public enum UICopy {
     public static let deltaEven = Loc(zh: "曝光与推荐一致", en: "Exposure matches the recommendation")
     public static let missingScene = Loc(zh: "找不到这个场景。", en: "That scene is missing.")
     public static let language = Loc(zh: "语言", en: "Language")
+    public static let favorites = Loc(zh: "收藏", en: "Saved setups")
+    public static let saveFavorite = Loc(zh: "收藏这组", en: "Save this setup")
+    public static let favoriteSaved = Loc(zh: "已收藏", en: "Saved")
+    public static let lenses = Loc(zh: "我的镜头", en: "My lenses")
+    public static let addLens = Loc(zh: "添加镜头", en: "Add a lens")
+    public static let lensName = Loc(zh: "镜头名称", en: "Lens name")
+    public static let baseISO = Loc(zh: "基础 ISO", en: "Base ISO")
+    public static let trustedStops = Loc(zh: "实测防抖档数", en: "Measured stabilization stops")
+    public static let maxShutter = Loc(zh: "最高快门", en: "Fastest shutter")
+    public static let syncSpeed = Loc(zh: "闪光同步速度", en: "Flash sync speed")
+    public static let flash = Loc(zh: "闪光灯", en: "Flash")
+    public static let flashOn = Loc(zh: "使用闪光", en: "Use flash")
+    public static let guideNumber = Loc(zh: "闪光指数（ISO 100，米）", en: "Guide number (ISO 100, meters)")
+    public static let flashDistance = Loc(zh: "闪光到主体（米）", en: "Flash-to-subject distance (m)")
+    public static let modifier = Loc(zh: "柔光损失（档）", en: "Modifier loss (stops)")
+    public static let bracket = Loc(zh: "包围曝光", en: "Bracketing")
+    public static let histogram = Loc(zh: "示意直方图", en: "Exposure sketch")
+    public static let histogramNote = Loc(
+        zh: "这是按推荐曝光画的示意，不是相机测到的直方图。",
+        en: "This sketch follows the recommended exposure. It is not a histogram read from the camera."
+    )
+    public static let useLens = Loc(zh: "使用镜头", en: "Use lens")
+    public static let noLens = Loc(zh: "不指定镜头", en: "No saved lens")
 
     public static func equivalent(_ millimeters: Int) -> Loc {
         Loc(zh: "等效 \(millimeters) mm", en: "\(millimeters) mm equivalent")

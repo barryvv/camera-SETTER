@@ -133,6 +133,25 @@ check("search 逆光", Jingcan.search(catalog, "逆光人像")[0]?.presetID === 
 check("search pinyin", Jingcan.search(catalog, "feiniao").some((hit) => hit.presetID === "birds-flight" || hit.sceneID === "birds"));
 check("search spaced", Jingcan.search(catalog, "fei niao").some((hit) => hit.presetID === "birds-flight" || hit.sceneID === "birds"));
 
+const base = recommend("landscape", null, (r) => Object.assign(r, { light: "harshNoon", weather: "clear", support: "tripod", sensor: "fullFrame", baseISO: 200 }));
+check("base iso", near(base.exposure.iso, 200, 1) && near(base.exposure.aperture, 8, 0.2) && near(base.exposure.shutter, 1 / 1000, 0.0003) && near(base.exposureErrorStops, 0, 0.4));
+
+const lens = { id: "z", name: "70-200", focalMin: 70, focalMax: 200, apertureWide: 2.8, apertureTele: 4 };
+check("lens wide", near(Jingcan.lensAperture(lens, 70), 2.8, 0.05));
+check("lens tele", near(Jingcan.lensAperture(lens, 200), 4, 0.05));
+check("lens mid", Jingcan.lensAperture(lens, 135) > 2.8);
+
+const flashReq = request("portrait", null, (r) => {
+  Object.assign(r, { light: "goldenHour", focalLength: 85, maxAperture: 1.8, flash: { enabled: true, placement: "onCamera", guideNumber: 40, distanceMeters: 2.5, modifierStops: 0 }, syncSpeed: 1 / 200 });
+});
+flashReq.flash = { enabled: true, placement: "onCamera", guideNumber: 40, distanceMeters: 2.5, modifierStops: 0 };
+const flashed = Jingcan.recommend(catalog, flashReq);
+check("flash on", flashed.flash && near(flashed.flash.fullPowerAperture, 40 / 2.5 * Math.sqrt(flashed.exposure.iso / 100), 0.3));
+check("flash fill", flashed.flash && near(flashed.flash.fillPowerStops, flashed.flash.matchPowerStops + 1, 0.05));
+
+check("bracket portrait", back.bracket && back.bracket.frames === 3 && back.histogram.length === 24 && near(Math.max(...back.histogram), 1, 0.001));
+check("birds no bracket", flight.bracket == null);
+
 if (failed) {
   console.error(failed + " failed");
   process.exit(1);
