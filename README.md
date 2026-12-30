@@ -2,7 +2,7 @@
 
 无反相机的拍摄参数参考。选一个场景，对上光线、天气、主体动态和你的镜头，应用给出一整套设置，并为每一项写明原因。
 
-这是参考手册，不是相机。应用不会打开取景器，也不会拍照。
+这是参考手册，不是相机。手机取景器只用来构图，叠在画面上的参数是给无反相机看的参考，不会改机身设置。
 
 界面默认简体中文。首页可以切到英文：文案放在 `Loc` 的 `zh` / `en` 里，场景名称放在 `catalog.json` 里。
 
@@ -38,7 +38,7 @@
 
 ## 在手机浏览器里用
 
-`web/` 是同一套规则的手机版，用浏览器打开即可，不用装 Xcode，也不会拍照。首页、条件、推荐参数、手动微调、收藏、镜头、机身档案、包围曝光、示意直方图和闪光补光都在。数字和 Swift 引擎对齐，可用 `node scripts/check-web-engine.mjs` 核对。
+`web/` 是同一套规则的手机网页应用，用浏览器打开即可，不用装 Xcode。首页、条件、推荐参数、手动微调、收藏、镜头、机身档案、包围曝光、示意直方图和闪光补光都在。结果页可以打开取景器：后置相机预览上叠着当前推荐的模式、光圈、快门、ISO、白平衡和对焦，并可开关构图网格。拍下的参考帧会把这些参数印在画面上，方便对照无反相机。相机需要 https。收藏、镜头和机身档案存在浏览器的 localStorage 里。页面可安装为 PWA，Service Worker 会缓存界面以便离线打开。数字和 Swift 引擎对齐，可用 `node scripts/check-web-engine.mjs` 核对。
 
 本地预览：
 
@@ -46,7 +46,7 @@
 python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-改完 `catalog.json` 之后，把同一份文件复制到 `web/catalog.json`，手机版才会跟上。手机上打开需要先把这个目录发布出去。仓库里的 `.github/workflows/pages.yml` 会把 `web/` 发到 GitHub Pages。这一步要在 GitHub 仓库的 Settings → Pages 里把 Source 设成 GitHub Actions；当前令牌没有 Pages 的管理权限，所以还没能替你打开。打开之后，地址是 `https://barryvv.github.io/camera-SETTER/`。用 Safari 打开，可以通过「添加到主屏幕」留在手机上。页面是公开的，和仓库一样。
+改完 `catalog.json` 之后，把同一份文件复制到 `web/catalog.json`，手机版才会跟上。手机上打开需要先把这个目录发布出去。仓库里的 `.github/workflows/pages.yml` 会把 `web/` 发到 GitHub Pages，地址是 `https://barryvv.github.io/camera-SETTER/`。同一套 `web/` 也可以发到 Grok Build。两处都走 https，取景器才能调用相机。用 Safari 或 Chrome 打开后，可以添加到主屏幕，像 App 一样使用。页面是公开的，和仓库一样。
 
 ## 怎么跑测试和命令行预览
 
@@ -68,7 +68,7 @@ swift run cameraguide-demo
 - `Sources/cameraguide-demo/` 命令行打印几组推荐，用来核对数字。
 - `CameraGuide/` SwiftUI 界面。
 - `CameraGuide.xcodeproj` iOS 17 应用工程，本地依赖上面的包。
-- `web/` 手机浏览器版。`scripts/check-web-engine.mjs` 用场景目录核对它和 Swift 测试同一组数字。
+- `web/` 手机浏览器版，含 PWA 清单、离线缓存和取景器。`scripts/check-web-engine.mjs` 用场景目录核对它和 Swift 测试同一组数字。
 
 ## 加一个场景
 

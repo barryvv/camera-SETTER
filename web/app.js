@@ -103,10 +103,29 @@ const COPY = {
     done: "完成",
     reset: "恢复推荐",
     disclaimer: "推荐值是起点，以直方图为准。基础 ISO 默认 100，可在器材里改。防抖默认按保守档数，也可以改成你实测的档数。APS-C 按 1.5 倍裁切。闪光按你填的指数计算。",
-    phone: "用 Safari 打开后，点分享，再选「添加到主屏幕」，下次可以像 App 一样打开。",
+    phone: "装到主屏幕后可以离线打开。iPhone 用 Safari 的分享，选「添加到主屏幕」。安卓 Chrome 可用菜单里的安装应用。",
     shutter: "快门",
     iso: "ISO",
     mode: "模式",
+    wb: "白平衡",
+    focus: "对焦",
+    finder: "打开取景器",
+    finderTitle: "取景器",
+    grid: "网格",
+    capture: "拍一张参考",
+    share: "分享",
+    retry: "再试一次",
+    cameraStarting: "正在打开后置相机…",
+    cameraDenied: "没有相机权限。请在浏览器设置里允许镜参使用相机，然后再试。取景器只是构图参考，不会改你的无反相机。",
+    cameraUnsupported: "这个浏览器不能打开相机。请用 iPhone 的 Safari 或安卓的 Chrome，并通过 https 打开本页。",
+    cameraInsecure: "相机需要安全连接。请用 https 打开镜参，http 页面无法调用摄像头。",
+    cameraMissing: "没有找到可用的相机。",
+    cameraBusy: "相机正被其他应用占用。关掉那个应用后再试。",
+    cameraFailed: "相机没能打开。可以返回结果页，按上面的参数去拨无反相机。",
+    cameraRef: "叠在画面上的数字是给无反相机看的参考。手机镜头不会按这些光圈、快门和 ISO 曝光。",
+    cameraCaps: "手机相机当前读数（只读）",
+    cameraNoCaps: "这台手机没有暴露曝光、ISO 或白平衡控制，所以这里只显示参考参数。",
+    install: "安装到主屏幕",
   },
   en: {
     name: "Jingcan",
@@ -178,10 +197,29 @@ const COPY = {
     done: "Done",
     reset: "Reset",
     disclaimer: "Use this as a starting point, then check the histogram. The default base ISO is 100, stabilization credit stays conservative unless you enter your own stops, and APS-C is treated as a 1.5× crop. Flash numbers assume the guide number you entered.",
-    phone: "In Safari, share this page and choose Add to Home Screen.",
+    phone: "Add this page to the Home Screen for offline use. On iPhone use Safari Share, then Add to Home Screen. On Android Chrome use Install app.",
     shutter: "Shutter",
     iso: "ISO",
     mode: "Mode",
+    wb: "WB",
+    focus: "Focus",
+    finder: "Open viewfinder",
+    finderTitle: "Viewfinder",
+    grid: "Grid",
+    capture: "Save a reference frame",
+    share: "Share",
+    retry: "Try again",
+    cameraStarting: "Opening the rear camera…",
+    cameraDenied: "Camera permission was denied. Allow camera access for this site, then try again. The viewfinder is a framing aid and does not change your mirrorless camera.",
+    cameraUnsupported: "This browser cannot open the camera. Use Safari on iPhone or Chrome on Android, over https.",
+    cameraInsecure: "The camera needs a secure connection. Open Jingcan over https.",
+    cameraMissing: "No camera was found.",
+    cameraBusy: "The camera is in use by another app. Close that app and try again.",
+    cameraFailed: "The camera could not start. You can go back and dial the settings on the mirrorless camera.",
+    cameraRef: "The overlay is a reference for the mirrorless camera. The phone lens does not expose at these aperture, shutter, and ISO values.",
+    cameraCaps: "Phone camera readings (read-only)",
+    cameraNoCaps: "This phone does not expose exposure, ISO, or white-balance controls, so the overlay is reference only.",
+    install: "Install on Home Screen",
   },
 };
 
@@ -202,7 +240,15 @@ const state = {
   compensate: "shutter",
   gearOpen: false,
   savedFlash: false,
+  cameraGrid: localStorage.getItem("jingcan.grid") !== "0",
+  cameraStatus: "idle",
+  cameraError: "",
+  cameraCaps: null,
+  installReady: false,
 };
+
+let cameraStream = null;
+let deferredInstall = null;
 
 function defaultFlash() {
   return { enabled: false, placement: "onCamera", guideNumber: 40, distanceMeters: 3, modifierStops: 0 };
@@ -356,10 +402,13 @@ function render(resetScroll) {
     root.append(el("p", "lead", "…"));
     return;
   }
+  document.body.classList.toggle("finder-open", state.screen === "camera");
   if (state.screen === "setup") renderSetup(root);
   else if (state.screen === "result") renderResult(root);
+  else if (state.screen === "camera") renderCamera(root);
   else renderHome(root);
   if (state.gearOpen) renderGear(root);
+  if (state.screen === "camera") attachCamera();
   if (resetScroll) window.scrollTo(0, 0);
   else if (y) window.scrollTo(0, y);
 }
@@ -493,6 +542,19 @@ function fillHomeResults(results) {
     });
     results.append(grid);
   });
+  if (state.installReady) {
+    const install = el("button", "ghost save", copy.install);
+    install.type = "button";
+    install.addEventListener("click", async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch (error) {}
+      deferredInstall = null;
+      state.installReady = false;
+      render();
+    });
+    results.append(install);
+  }
   results.append(el("p", "hint lead", copy.phone));
 }
 
@@ -721,7 +783,12 @@ function renderResult(root) {
     state.savedFlash = true;
     render();
   });
-  root.append(save);
+  const finder = el("button", "primary", copy.finder);
+  finder.type = "button";
+  finder.addEventListener("click", openCamera);
+  const actions = el("div", "result-actions");
+  actions.append(finder, save);
+  root.append(actions);
 
   root.append(sectionHead(copy.why));
   rec.parameters.forEach((item) => {
@@ -957,6 +1024,287 @@ function renderGear(root) {
   root.append(back);
 }
 
+function paramValue(id) {
+  const item = state.rec && (state.rec.parameters || []).find((entry) => entry.id === id);
+  return item ? item.value : "—";
+}
+
+function overlaySettings() {
+  const copy = t();
+  const rec = state.rec;
+  return {
+    mode: rec.mode === "aperture" ? "A" : "M",
+    aperture: Jingcan.fmtAperture(state.current.aperture),
+    shutter: Jingcan.fmtShutter(state.current.shutter),
+    iso: String(Math.round(state.current.iso)),
+    wb: paramValue("whiteBalance"),
+    focus: paramValue("focusMode"),
+    title: rec.variantTitle ? rec.sceneTitle + " · " + rec.variantTitle : rec.sceneTitle,
+    labels: copy,
+  };
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach((track) => track.stop());
+    cameraStream = null;
+  }
+}
+
+function cameraErrorMessage(error) {
+  const copy = t();
+  if (!window.isSecureContext) return copy.cameraInsecure;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return copy.cameraUnsupported;
+  const name = error && error.name;
+  if (name === "NotAllowedError" || name === "PermissionDeniedError") return copy.cameraDenied;
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") return copy.cameraMissing;
+  if (name === "NotReadableError" || name === "TrackStartError") return copy.cameraBusy;
+  if (name === "SecurityError") return copy.cameraInsecure;
+  return copy.cameraFailed;
+}
+
+function readCameraCaps(track) {
+  if (!track) return null;
+  const settings = typeof track.getSettings === "function" ? track.getSettings() : {};
+  const caps = typeof track.getCapabilities === "function" ? track.getCapabilities() : null;
+  const lines = [];
+  if (settings.width && settings.height) lines.push(settings.width + "×" + settings.height);
+  if (settings.facingMode) lines.push(settings.facingMode);
+  if (settings.frameRate) lines.push(Math.round(settings.frameRate) + " fps");
+  const extras = [];
+  if (caps) {
+    if (caps.iso) extras.push("ISO " + (settings.iso != null ? settings.iso : caps.iso.min + "–" + caps.iso.max));
+    if (caps.exposureTime) extras.push("t " + (settings.exposureTime != null ? settings.exposureTime : caps.exposureTime.min + "–" + caps.exposureTime.max));
+    if (caps.exposureMode) extras.push("exp " + (settings.exposureMode || (caps.exposureMode || []).join("/")));
+    if (caps.whiteBalanceMode) extras.push("WB " + (settings.whiteBalanceMode || (caps.whiteBalanceMode || []).join("/")));
+    if (caps.colorTemperature) extras.push((settings.colorTemperature != null ? settings.colorTemperature : caps.colorTemperature.min) + "K");
+    if (caps.zoom) extras.push("zoom " + (settings.zoom != null ? settings.zoom : caps.zoom.min) + "–" + caps.zoom.max);
+    if (caps.focusMode) extras.push("AF " + (settings.focusMode || (caps.focusMode || []).join("/")));
+  } else {
+    if (settings.iso != null) extras.push("ISO " + settings.iso);
+    if (settings.exposureTime != null) extras.push("t " + settings.exposureTime);
+    if (settings.whiteBalanceMode) extras.push("WB " + settings.whiteBalanceMode);
+    if (settings.zoom != null) extras.push("zoom " + settings.zoom);
+  }
+  return { summary: lines.concat(extras).join(" · "), advanced: extras.length > 0 };
+}
+
+async function startCamera() {
+  const copy = t();
+  if (state.screen !== "camera") return;
+  if (!window.isSecureContext) {
+    state.cameraStatus = "error";
+    state.cameraError = copy.cameraInsecure;
+    render();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    state.cameraStatus = "error";
+    state.cameraError = copy.cameraUnsupported;
+    render();
+    return;
+  }
+  state.cameraStatus = "starting";
+  state.cameraError = "";
+  try {
+    stopCamera();
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      });
+    } catch (error) {
+      if (error && (error.name === "OverconstrainedError" || error.name === "ConstraintNotSatisfiedError")) {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+      } else {
+        throw error;
+      }
+    }
+    if (state.screen !== "camera") {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    cameraStream = stream;
+    state.cameraCaps = readCameraCaps(stream.getVideoTracks()[0]);
+    state.cameraStatus = "live";
+    state.cameraError = "";
+    render();
+  } catch (error) {
+    stopCamera();
+    state.cameraStatus = "error";
+    state.cameraError = cameraErrorMessage(error);
+    state.cameraCaps = null;
+    render();
+  }
+}
+
+function attachCamera() {
+  const video = document.getElementById("finder");
+  if (!video || !cameraStream) return;
+  if (video.srcObject !== cameraStream) video.srcObject = cameraStream;
+  const play = video.play();
+  if (play && play.catch) play.catch(() => {});
+}
+
+function openCamera() {
+  state.screen = "camera";
+  state.cameraStatus = "starting";
+  state.cameraError = "";
+  render(true);
+  startCamera();
+}
+
+function closeCamera() {
+  stopCamera();
+  state.screen = "result";
+  state.cameraStatus = "idle";
+  state.cameraError = "";
+  render(true);
+}
+
+function stampFrame(canvas, settings) {
+  const ctx = canvas.getContext("2d");
+  const bar = Math.max(72, Math.round(canvas.height * 0.16));
+  ctx.fillStyle = "rgba(26, 22, 18, 0.82)";
+  ctx.fillRect(0, canvas.height - bar, canvas.width, bar);
+  ctx.fillStyle = "#D97757";
+  ctx.font = "600 " + Math.max(18, Math.round(canvas.width * 0.028)) + "px ui-monospace, Menlo, monospace";
+  const line1 = settings.mode + "   " + settings.aperture + "   " + settings.shutter + "   ISO " + settings.iso;
+  const line2 = settings.wb + "   " + settings.focus;
+  ctx.fillText(line1, 24, canvas.height - bar + Math.round(bar * 0.42));
+  ctx.fillStyle = "#EDE6DA";
+  ctx.font = Math.max(14, Math.round(canvas.width * 0.02)) + "px ui-monospace, Menlo, monospace";
+  ctx.fillText(line2, 24, canvas.height - bar + Math.round(bar * 0.74));
+}
+
+async function captureFrame(share) {
+  const video = document.getElementById("finder");
+  if (!video || !video.videoWidth) return;
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  if (state.cameraGrid) {
+    ctx.strokeStyle = "rgba(217, 119, 87, 0.7)";
+    ctx.lineWidth = Math.max(2, Math.round(canvas.width / 400));
+    [1, 2].forEach((n) => {
+      ctx.beginPath();
+      ctx.moveTo((canvas.width * n) / 3, 0);
+      ctx.lineTo((canvas.width * n) / 3, canvas.height);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, (canvas.height * n) / 3);
+      ctx.lineTo(canvas.width, (canvas.height * n) / 3);
+      ctx.stroke();
+    });
+  }
+  const settings = overlaySettings();
+  stampFrame(canvas, settings);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+  if (!blob) return;
+  const file = new File([blob], "jingcan-reference.jpg", { type: "image/jpeg" });
+  if (share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: t().name, text: settings.title });
+      return;
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "jingcan-reference.jpg";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function renderCamera(root) {
+  const copy = t();
+  const finder = el("section", "finder");
+  if (state.cameraStatus === "live" && cameraStream) {
+    const video = document.createElement("video");
+    video.id = "finder";
+    video.setAttribute("playsinline", "true");
+    video.setAttribute("webkit-playsinline", "true");
+    video.muted = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    finder.append(video);
+    if (state.cameraGrid) finder.append(el("div", "finder-grid"));
+    const top = el("div", "finder-top");
+    const back = el("button", "back", "< " + copy.back);
+    back.type = "button";
+    back.addEventListener("click", closeCamera);
+    const grid = el("button", "finder-chip" + (state.cameraGrid ? " on" : ""), bracketLabel(state.cameraGrid, copy.grid));
+    grid.type = "button";
+    grid.addEventListener("click", () => {
+      state.cameraGrid = !state.cameraGrid;
+      localStorage.setItem("jingcan.grid", state.cameraGrid ? "1" : "0");
+      render();
+    });
+    top.append(back, el("div", "grow"), grid);
+    finder.append(top);
+    const settings = overlaySettings();
+    const hud = el("div", "finder-hud");
+    hud.append(el("p", "finder-kicker", "> " + copy.finderTitle + "  " + settings.title));
+    const lcd = el("div", "finder-lcd");
+    [[copy.mode, settings.mode], [copy.aperture, settings.aperture], [copy.shutter, settings.shutter], [copy.iso, settings.iso]].forEach((cell) => {
+      const box = el("div");
+      box.append(el("small", null, cell[0]), el("b", null, cell[1]));
+      lcd.append(box);
+    });
+    hud.append(lcd);
+    hud.append(el("p", "finder-meta", copy.wb + "  " + settings.wb));
+    hud.append(el("p", "finder-meta", copy.focus + "  " + settings.focus));
+    hud.append(el("p", "finder-note", copy.cameraRef));
+    if (state.cameraCaps && state.cameraCaps.summary) {
+      hud.append(el("p", "finder-caps", copy.cameraCaps + "  " + state.cameraCaps.summary));
+    }
+    if (!state.cameraCaps || !state.cameraCaps.advanced) {
+      hud.append(el("p", "finder-note", copy.cameraNoCaps));
+    }
+    finder.append(hud);
+    const actions = el("div", "finder-actions");
+    const capture = el("button", "primary", copy.capture);
+    capture.type = "button";
+    capture.addEventListener("click", () => captureFrame(false));
+    actions.append(capture);
+    if (navigator.share) {
+      const share = el("button", "ghost", copy.share);
+      share.type = "button";
+      share.addEventListener("click", () => captureFrame(true));
+      actions.append(share);
+    }
+    finder.append(actions);
+  } else {
+    const status = el("div", "finder-status");
+    const panel = el("div", "panel");
+    const back = el("button", "back", "< " + copy.back);
+    back.type = "button";
+    back.addEventListener("click", closeCamera);
+    panel.append(back, el("h2", null, copy.finderTitle));
+    panel.append(el("p", null, state.cameraStatus === "error" ? state.cameraError : copy.cameraStarting));
+    if (state.cameraStatus === "error") {
+      const retry = el("button", "primary", copy.retry);
+      retry.type = "button";
+      retry.addEventListener("click", () => {
+        state.cameraStatus = "starting";
+        render();
+        startCamera();
+      });
+      panel.append(retry);
+    }
+    status.append(panel);
+    finder.append(status);
+  }
+  root.append(finder);
+}
+
 function gearStepper(label, value, min, max, step, onChange) {
   const row = el("div", "stepper");
   const shown = el("span", null, label + " " + trimNumber(value));
@@ -974,6 +1322,25 @@ function gearStepper(label, value, min, max, step, onChange) {
   });
   row.append(shown, minus, plus);
   return row;
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstall = event;
+  state.installReady = true;
+  if (state.catalog) render();
+});
+
+window.addEventListener("pagehide", stopCamera);
+window.addEventListener("visibilitychange", () => {
+  if (document.hidden && state.screen === "camera") stopCamera();
+  if (!document.hidden && state.screen === "camera" && !cameraStream) startCamera();
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
 }
 
 fetch("catalog.json")

@@ -34,14 +34,37 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
-body { min-height: 100dvh; }
-button, input, select { font: inherit; color: inherit; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  min-height: 100dvh;
+  min-height: 100svh;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button, .chip, .card, .hit, .icon-btn, .ghost, .primary, .step, .back {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 button { cursor: pointer; }
+input, select, textarea { font-size: 16px; }
 #app {
   max-width: 480px;
   margin: 0 auto;
   min-height: 100dvh;
-  padding: env(safe-area-inset-top) 12px calc(88px + env(safe-area-inset-bottom));
+  min-height: 100svh;
+  padding: calc(8px + env(safe-area-inset-top)) 12px calc(88px + env(safe-area-inset-bottom));
+}
+body.finder-open {
+  overflow: hidden;
+  background: #0d0b09;
+  padding-left: 0;
+  padding-right: 0;
+}
+body.finder-open #app {
+  max-width: none;
+  padding: 0;
+  background: #0d0b09;
 }
 
 .top {
@@ -98,6 +121,7 @@ h1 { font-size: 22px; line-height: 1.1; margin: 0; font-weight: 600; }
   border-radius: 0;
   padding: 12px 0;
   font-size: 16px;
+  min-height: 44px;
 }
 .search:focus { outline: none; }
 .lead, .hint, .reason, .delta, .warn, .tip, .empty, .summary { color: var(--muted); }
@@ -219,6 +243,7 @@ select.plain {
   border-radius: 0;
   padding: 8px;
   min-height: 44px;
+  font-size: 16px;
 }
 
 .sheet-back {
@@ -234,7 +259,8 @@ select.plain {
   width: min(480px, 100%);
   max-height: min(92dvh, 760px);
   overflow: auto;
-  padding: 14px 12px calc(16px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  padding: calc(14px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
   border-radius: 0;
   border-left: 0;
   border-right: 0;
@@ -276,7 +302,125 @@ select.plain {
 .kv span { color: var(--muted); }
 .flash-block { border: 1px solid var(--line); padding: 8px 10px; margin: 8px 0; }
 
+.finder {
+  position: relative;
+  min-height: 100dvh;
+  min-height: 100svh;
+  background: #0d0b09;
+  color: #ede6da;
+  overflow: hidden;
+}
+.finder video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0d0b09;
+}
+.finder-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, transparent 33.2%, rgba(217, 119, 87, 0.55) 33.2%, rgba(217, 119, 87, 0.55) 33.6%, transparent 33.6%, transparent 66.4%, rgba(217, 119, 87, 0.55) 66.4%, rgba(217, 119, 87, 0.55) 66.8%, transparent 66.8%),
+    linear-gradient(to bottom, transparent 33.2%, rgba(217, 119, 87, 0.55) 33.2%, rgba(217, 119, 87, 0.55) 33.6%, transparent 33.6%, transparent 66.4%, rgba(217, 119, 87, 0.55) 66.4%, rgba(217, 119, 87, 0.55) 66.8%, transparent 66.8%);
+}
+.finder-top, .finder-hud, .finder-actions, .finder-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+.finder-top {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  background: linear-gradient(to bottom, rgba(13, 11, 9, 0.82), rgba(13, 11, 9, 0));
+}
+.finder-top .back { color: #d97757; padding: 8px 0; }
+.finder-top .grow { flex: 1; }
+.finder-chip {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 1px solid #d97757;
+  background: rgba(26, 22, 18, 0.72);
+  color: #ede6da;
+  font-size: 13px;
+}
+.finder-chip.on {
+  background: #d97757;
+  color: #1a120e;
+}
+.finder-hud {
+  left: calc(10px + env(safe-area-inset-left));
+  right: calc(10px + env(safe-area-inset-right));
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow: auto;
+  border: 1px solid #d97757;
+  background: rgba(26, 22, 18, 0.82);
+  padding: 8px 10px 10px;
+  font-size: 12px;
+}
+.finder-hud .finder-kicker {
+  color: #d97757;
+  margin: 0 0 6px;
+  letter-spacing: 0.02em;
+}
+.finder-lcd {
+  display: grid;
+  grid-template-columns: 0.7fr 1fr 1fr 1.1fr;
+  gap: 0;
+  text-align: center;
+  border: 1px solid #3d342b;
+  background: rgba(13, 11, 9, 0.55);
+  padding: 6px 2px;
+}
+.finder-lcd > div + div { border-left: 1px solid #3d342b; }
+.finder-lcd small { display: block; color: #a39888; font-size: 11px; }
+.finder-lcd b { display: block; margin-top: 2px; color: #d97757; font-size: 15px; font-variant-numeric: tabular-nums; }
+.finder-meta { margin: 8px 0 0; color: #ede6da; line-height: 1.45; }
+.finder-note { margin: 6px 0 0; color: #a39888; line-height: 1.45; }
+.finder-caps { margin: 6px 0 0; color: #b7c48a; line-height: 1.45; }
+.finder-actions {
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  background: rgba(13, 11, 9, 0.94);
+}
+.finder-actions .primary, .finder-actions .ghost {
+  margin: 0;
+  flex: 1;
+  min-height: 48px;
+}
+.finder-status {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: #0d0b09;
+  text-align: left;
+}
+.finder-status .panel {
+  width: min(420px, 100%);
+  border: 1px solid #d97757;
+  background: #1a1612;
+  padding: 16px 14px;
+}
+.finder-status h2 { color: #ede6da; }
+.finder-status p { color: #a39888; font-size: 13px; line-height: 1.5; }
+.finder-status .primary { margin-top: 12px; }
+.result-actions { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; }
+.result-actions .ghost, .result-actions .primary { width: 100%; margin: 0; }
+
 @media (min-width: 800px) {
   body { background: var(--bg-2); }
   #app { background: var(--bg); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  body.finder-open { background: #0d0b09; }
+  body.finder-open #app { border: 0; background: #0d0b09; }
 }
