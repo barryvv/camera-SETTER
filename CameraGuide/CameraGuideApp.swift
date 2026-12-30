@@ -8,8 +8,8 @@ struct CameraGuideApp: App {
         WindowGroup {
             HomeView()
                 .environment(store)
-                .preferredColorScheme(.dark)
-                .tint(Theme.amber)
+                .tint(Theme.accent)
+                .font(.terminal(.body))
         }
     }
 }

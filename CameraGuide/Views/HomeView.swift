@@ -8,34 +8,35 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 16) {
                     header
                     searchField
                     if let loadError = store.loadError {
                         Text(loadError)
-                            .font(.footnote)
+                            .font(.terminal(.footnote))
                             .foregroundStyle(Theme.danger)
                     } else if store.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         sceneBrowser
                     } else if store.searchHits.isEmpty {
-                        Text(store.text(UICopy.searchEmpty))
-                            .font(.subheadline)
+                        Text("> \(store.text(UICopy.searchEmpty))")
+                            .font(.terminal(.subheadline))
                             .foregroundStyle(Theme.muted)
                             .padding(.top, 12)
                     } else {
                         searchResults
                     }
                     Text(store.text(UICopy.disclaimer))
-                        .font(.caption)
+                        .font(.terminal(.caption))
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 8)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 28)
             }
             .background(Theme.background.ignoresSafeArea())
             .navigationTitle(store.text(UICopy.appName))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
@@ -45,14 +46,16 @@ struct HomeView: View {
                             }
                         }
                     } label: {
-                        Text(store.language.shortTitle.resolve(store.language))
+                        Text("[\(store.language.shortTitle.resolve(store.language))]")
+                            .font(.terminal(.subheadline, weight: .semibold))
                     }
                     .accessibilityLabel(store.text(UICopy.language))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(store.text(UICopy.gearButton)) {
+                    Button("[\(store.text(UICopy.gearButton))]") {
                         showGear = true
                     }
+                    .font(.terminal(.subheadline, weight: .semibold))
                 }
             }
             .sheet(isPresented: $showGear) {
@@ -69,16 +72,26 @@ struct HomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(store.text(UICopy.appName))
-                .font(.system(.largeTitle, design: .serif).weight(.medium))
-                .foregroundStyle(Theme.ink)
-            Text(store.text(UICopy.subtitle))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.amber)
+            HStack(alignment: .center, spacing: 10) {
+                Text(">")
+                    .font(.terminal(.title2, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 36, height: 36)
+                    .overlay(Rectangle().stroke(Theme.accent, lineWidth: 1))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(store.text(UICopy.appName))
+                        .font(.terminal(.title, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                    Text(store.text(UICopy.subtitle))
+                        .font(.terminal(.caption, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+            }
             Text(store.text(UICopy.tagline))
-                .font(.subheadline)
+                .font(.terminal(.subheadline))
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
+            TerminalRule()
         }
         .padding(.top, 8)
     }
@@ -86,9 +99,11 @@ struct HomeView: View {
     private var searchField: some View {
         @Bindable var store = store
         return HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(Theme.muted)
+            Text(">")
+                .font(.terminal(.body, weight: .semibold))
+                .foregroundStyle(Theme.accent)
             TextField(store.text(UICopy.searchPlaceholder), text: $store.query)
+                .font(.terminal(.body))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .foregroundStyle(Theme.ink)
@@ -96,33 +111,34 @@ struct HomeView: View {
                 Button {
                     store.query = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Text("[x]")
+                        .font(.terminal(.caption, weight: .semibold))
                         .foregroundStyle(Theme.muted)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(store.text(UICopy.reset))
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 12)
         .frame(minHeight: 48)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .terminalCard()
     }
 
     private var sceneBrowser: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: 18) {
             if !store.favorites.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(store.text(UICopy.favorites))
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Theme.ink)
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionHead(title: store.text(UICopy.favorites))
                     ForEach(store.favorites) { favorite in
                         HStack {
                             NavigationLink(value: favorite.request) {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(favorite.name)
+                                        .font(.terminal(.body))
                                         .foregroundStyle(Theme.ink)
                                     Text(store.catalog.scene(id: favorite.request.sceneID)?.name.resolved(store.language) ?? favorite.request.sceneID)
-                                        .font(.caption)
+                                        .font(.terminal(.caption))
                                         .foregroundStyle(Theme.muted)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -131,24 +147,24 @@ struct HomeView: View {
                             Button(role: .destructive) {
                                 store.deleteFavorite(favorite)
                             } label: {
-                                Image(systemName: "trash")
+                                Text("[del]")
+                                    .font(.terminal(.caption, weight: .semibold))
                                     .foregroundStyle(Theme.muted)
+                                    .frame(minWidth: 44, minHeight: 44)
                             }
                             .buttonStyle(.plain)
                         }
-                        .padding(14)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .padding(12)
+                        .terminalCard()
                     }
                 }
             }
             ForEach(SceneCategory.allCases, id: \.rawValue) { category in
                 let scenes = store.catalog.scenes(in: category)
                 if !scenes.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(category.title.resolve(store.language))
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(Theme.ink)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 156), spacing: 12)], spacing: 12) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHead(title: category.title.resolve(store.language))
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 156), spacing: 8)], spacing: 8) {
                             ForEach(scenes) { scene in
                                 NavigationLink(value: SetupRoute(sceneID: scene.id, variantID: nil, presetID: nil)) {
                                     SceneCard(
@@ -168,7 +184,7 @@ struct HomeView: View {
     }
 
     private var searchResults: some View {
-        LazyVStack(spacing: 12) {
+        LazyVStack(spacing: 8) {
             ForEach(store.searchHits) { hit in
                 NavigationLink(value: route(for: hit)) {
                     SceneCard(
@@ -216,6 +232,7 @@ private struct SetupDestination: View {
             )
         } else {
             Text(store.text(UICopy.missingScene))
+                .font(.terminal(.body))
                 .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Theme.background.ignoresSafeArea())
@@ -242,63 +259,120 @@ struct GearSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Picker(store.text(UICopy.fieldSensor), selection: $sensor) {
-                        ForEach(SensorFormat.allCases) { item in
-                            Text(item.title.resolve(store.language)).tag(item)
-                        }
-                    }
-                    Picker(store.text(UICopy.fieldStabilization), selection: $stabilization) {
-                        ForEach(Stabilization.allCases) { item in
-                            Text(item.title.resolve(store.language)).tag(item)
-                        }
-                    }
-                    Picker(store.text(UICopy.baseISO), selection: $baseISO) {
-                        ForEach([64.0, 100, 200, 400], id: \.self) { value in
-                            Text("\(Int(value))").tag(value)
-                        }
-                    }
-                    Toggle(store.text(UICopy.trustedStops), isOn: $useMeasuredStops)
-                    if useMeasuredStops {
-                        Stepper(value: $stops, in: 0...8, step: 0.5) {
-                            Text(ExposureFormat.stops(stops))
-                        }
-                    }
-                    Picker(store.text(UICopy.maxShutter), selection: $maxShutter) {
-                        Text("1/4000").tag(1.0 / 4000)
-                        Text("1/8000").tag(1.0 / 8000)
-                    }
-                    Picker(store.text(UICopy.syncSpeed), selection: $syncSpeed) {
-                        Text("1/160").tag(1.0 / 160)
-                        Text("1/200").tag(1.0 / 200)
-                        Text("1/250").tag(1.0 / 250)
-                    }
-                } header: {
-                    Text(store.text(UICopy.gearTitle))
-                } footer: {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionHead(title: store.text(UICopy.gearTitle))
                     Text(store.text(UICopy.gearNote))
-                }
-                Section(store.text(UICopy.lenses)) {
-                    ForEach(lenses) { lens in
-                        Text("\(lens.name)  \(Int(lens.focalMin))–\(Int(lens.focalMax)) mm")
+                        .font(.terminal(.footnote))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    TerminalRule()
+                    menuBlock(store.text(UICopy.fieldSensor)) {
+                        Picker(store.text(UICopy.fieldSensor), selection: $sensor) {
+                            ForEach(SensorFormat.allCases) { item in
+                                Text(item.title.resolve(store.language)).tag(item)
+                            }
+                        }
+                        .pickerStyle(.menu)
                     }
-                    .onDelete { lenses.remove(atOffsets: $0) }
-                    TextField(store.text(UICopy.lensName), text: $lensName)
-                    Stepper("\(store.language == .en ? "Wide" : "广角") \(Int(focalMin)) mm", value: $focalMin, in: 8...focalMax, step: 1)
-                    Stepper("\(store.language == .en ? "Tele" : "长焦") \(Int(focalMax)) mm", value: $focalMax, in: focalMin...800, step: 1)
-                    Stepper("\(store.language == .en ? "Wide aperture" : "广角光圈") f/\(ExposureFormat.stops(apertureWide))", value: $apertureWide, in: 0.95...8, step: 0.1)
-                    Stepper("\(store.language == .en ? "Tele aperture" : "长焦光圈") f/\(ExposureFormat.stops(apertureTele))", value: $apertureTele, in: 0.95...8, step: 0.1)
+                    menuBlock(store.text(UICopy.fieldStabilization)) {
+                        Picker(store.text(UICopy.fieldStabilization), selection: $stabilization) {
+                            ForEach(Stabilization.allCases) { item in
+                                Text(item.title.resolve(store.language)).tag(item)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    menuBlock(store.text(UICopy.baseISO)) {
+                        Picker(store.text(UICopy.baseISO), selection: $baseISO) {
+                            ForEach([64.0, 100.0, 200.0, 400.0], id: \.self) { value in
+                                Text("\(Int(value))").tag(value)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    BracketToggle(title: store.text(UICopy.trustedStops), isOn: $useMeasuredStops)
+                    if useMeasuredStops {
+                        Stepper(value: $stops, in: 0.0...8.0, step: 0.5) {
+                            Text(ExposureFormat.stops(stops))
+                                .font(.terminal(.body))
+                                .foregroundStyle(Theme.ink)
+                        }
+                        .padding(12)
+                        .terminalCard()
+                    }
+                    menuBlock(store.text(UICopy.maxShutter)) {
+                        Picker(store.text(UICopy.maxShutter), selection: $maxShutter) {
+                            Text("1/4000").tag(1.0 / 4000)
+                            Text("1/8000").tag(1.0 / 8000)
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    menuBlock(store.text(UICopy.syncSpeed)) {
+                        Picker(store.text(UICopy.syncSpeed), selection: $syncSpeed) {
+                            Text("1/160").tag(1.0 / 160)
+                            Text("1/200").tag(1.0 / 200)
+                            Text("1/250").tag(1.0 / 250)
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    SectionHead(title: store.text(UICopy.lenses))
+                    if lenses.isEmpty {
+                        Text(store.language == .en ? "> No saved lenses yet." : "> 还没有保存的镜头。")
+                            .font(.terminal(.footnote))
+                            .foregroundStyle(Theme.muted)
+                    }
+                    ForEach(lenses) { lens in
+                        HStack {
+                            Text("\(lens.name)  \(Int(lens.focalMin))–\(Int(lens.focalMax)) mm")
+                                .font(.terminal(.subheadline))
+                                .foregroundStyle(Theme.ink)
+                            Spacer()
+                            Button {
+                                lenses.removeAll { $0.id == lens.id }
+                            } label: {
+                                Text("[del]")
+                                    .font(.terminal(.caption, weight: .semibold))
+                                    .foregroundStyle(Theme.muted)
+                                    .frame(minWidth: 44, minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.horizontal, 12)
+                        .terminalCard()
+                    }
+                    HStack(spacing: 8) {
+                        Text(">")
+                            .font(.terminal(.body, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
+                        TextField(store.text(UICopy.lensName), text: $lensName)
+                            .font(.terminal(.body))
+                            .foregroundStyle(Theme.ink)
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 48)
+                    .terminalCard()
+                    stepperRow("\(store.language == .en ? "Wide" : "广角") \(Int(focalMin)) mm", value: $focalMin, range: 8.0...focalMax, step: 1.0)
+                    stepperRow("\(store.language == .en ? "Tele" : "长焦") \(Int(focalMax)) mm", value: $focalMax, range: focalMin...800.0, step: 1.0)
+                    stepperRow("\(store.language == .en ? "Wide aperture" : "广角光圈") f/\(ExposureFormat.stops(apertureWide))", value: $apertureWide, range: 0.95...8.0, step: 0.1)
+                    stepperRow("\(store.language == .en ? "Tele aperture" : "长焦光圈") f/\(ExposureFormat.stops(apertureTele))", value: $apertureTele, range: 0.95...8.0, step: 0.1)
                     Button(store.text(UICopy.addLens)) {
                         let name = lensName.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !name.isEmpty else { return }
                         lenses.append(SavedLens(name: name, focalMin: focalMin, focalMax: max(focalMin, focalMax), apertureWide: apertureWide, apertureTele: apertureTele))
                         lensName = ""
                     }
+                    .font(.terminal(.subheadline, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .overlay(Rectangle().stroke(Theme.line, lineWidth: 1))
                 }
+                .padding(16)
             }
+            .background(Theme.background.ignoresSafeArea())
             .navigationTitle(store.text(UICopy.gearButton))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(store.text(UICopy.saveGear)) {
@@ -313,9 +387,11 @@ struct GearSheet: View {
                         store.setGear(gear)
                         dismiss()
                     }
+                    .font(.terminal(.body, weight: .semibold))
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button(store.text(UICopy.done)) { dismiss() }
+                        .font(.terminal(.body))
                 }
             }
         }
@@ -330,5 +406,29 @@ struct GearSheet: View {
             lenses = store.gear.lenses
         }
         .presentationDetents([.large])
+    }
+
+    private func menuBlock<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        HStack {
+            Text(title)
+                .font(.terminal(.body))
+                .foregroundStyle(Theme.ink)
+            Spacer()
+            content()
+                .tint(Theme.accent)
+        }
+        .padding(12)
+        .frame(minHeight: 44)
+        .terminalCard()
+    }
+
+    private func stepperRow(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double) -> some View {
+        Stepper(value: value, in: range, step: step) {
+            Text(title)
+                .font(.terminal(.subheadline))
+                .foregroundStyle(Theme.ink)
+        }
+        .padding(12)
+        .terminalCard()
     }
 }
