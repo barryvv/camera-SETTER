@@ -364,14 +364,37 @@ function render(resetScroll) {
   else if (y) window.scrollTo(0, y);
 }
 
+function sectionHead(title) {
+  return el("div", "section", "# " + title);
+}
+
+function rule() {
+  return el("div", "rule", "────────────────────────────────");
+}
+
+function searchField(placeholder, value, onInput) {
+  const wrap = el("div", "search-wrap");
+  wrap.append(el("span", "caret", ">"));
+  const search = el("input", "search");
+  search.type = "search";
+  search.placeholder = placeholder;
+  search.value = value;
+  search.addEventListener("input", () => onInput(search.value));
+  wrap.append(search);
+  return wrap;
+}
+
+function bracketLabel(on, text) {
+  return (on ? "[x] " : "[ ] ") + text;
+}
+
 function renderHome(root) {
   const copy = t();
   const top = el("header", "top");
-  const mark = el("div", "mark");
-  mark.append(el("span"));
+  const mark = el("div", "mark", ">");
   const titles = el("div");
   titles.append(el("h1", null, copy.name), el("p", "sub", copy.sub));
-  const lang = el("button", "icon-btn", copy.lang);
+  const lang = el("button", "icon-btn", "[" + copy.lang + "]");
   lang.type = "button";
   lang.addEventListener("click", () => {
     state.language = state.language === "en" ? "zh-Hans" : "en";
@@ -381,22 +404,17 @@ function renderHome(root) {
     }
     render();
   });
-  const gear = el("button", "icon-btn", copy.gear);
+  const gear = el("button", "icon-btn", "[" + copy.gear + "]");
   gear.type = "button";
   gear.addEventListener("click", () => { state.gearOpen = true; render(); });
   top.append(mark, titles, el("div", "grow"), lang, gear);
-  root.append(top, el("p", "lead", copy.lead));
+  root.append(top, el("p", "lead", copy.lead), rule());
 
-  const search = el("input", "search");
-  search.type = "search";
-  search.placeholder = copy.search;
-  search.value = state.query;
   const results = el("div", "results");
-  search.addEventListener("input", () => {
-    state.query = search.value;
+  root.append(searchField(copy.search, state.query, (value) => {
+    state.query = value;
     fillHomeResults(results);
-  });
-  root.append(search, results);
+  }), results);
   fillHomeResults(results);
 }
 
@@ -407,7 +425,7 @@ function fillHomeResults(results) {
   if (query) {
     const hits = Jingcan.search(state.catalog, query, state.language);
     if (!hits.length) {
-      results.append(el("p", "empty", copy.empty));
+      results.append(el("p", "empty", "> " + copy.empty));
       return;
     }
     const list = el("div", "hits");
@@ -434,7 +452,7 @@ function fillHomeResults(results) {
   }
 
   if (state.favorites.length) {
-    results.append(el("div", "section", copy.favorites));
+    results.append(sectionHead(copy.favorites));
     const saved = el("div", "hits");
     state.favorites.forEach((favorite) => {
       const row = el("div", "fav");
@@ -460,7 +478,7 @@ function fillHomeResults(results) {
   groups.forEach((category) => {
     const scenes = state.catalog.scenes.filter((scene) => scene.category === category);
     if (!scenes.length) return;
-    results.append(el("div", "section", labels().category[category]));
+    results.append(sectionHead(labels().category[category]));
     const grid = el("div", "grid");
     scenes.forEach((scene) => {
       const button = el("button", "card");
@@ -493,16 +511,17 @@ function renderSetup(root) {
   const copy = t();
   const scene = state.scene;
   const request = state.request;
-  const back = el("button", "back", "‹ " + copy.back);
+  const back = el("button", "back", "< " + copy.back);
   back.type = "button";
   back.addEventListener("click", () => { state.screen = "home"; render(true); });
   root.append(back);
   const title = Jingcan.textOf(scene.name, state.language);
   root.append(el("h2", null, title));
   root.append(el("p", "summary", Jingcan.textOf(scene.summary, state.language)));
+  root.append(rule());
 
   if (scene.variants && scene.variants.length) {
-    root.append(el("label", "field", copy.variant));
+    root.append(el("label", "field", "# " + copy.variant));
     const row = el("div", "chips");
     scene.variants.forEach((variant) => {
       const on = request.variantID === variant.id;
@@ -514,18 +533,18 @@ function renderSetup(root) {
     root.append(row);
   }
 
-  root.append(el("label", "field", copy.light));
+  root.append(el("label", "field", "# " + copy.light));
   chipRow(root, "light", Object.keys(labels().light), request.light);
-  root.append(el("label", "field", copy.weather));
+  root.append(el("label", "field", "# " + copy.weather));
   chipRow(root, "weather", Object.keys(labels().weather), request.weather);
-  root.append(el("label", "field", copy.motion));
+  root.append(el("label", "field", "# " + copy.motion));
   chipRow(root, "motion", Object.keys(labels().motion), request.motion);
-  root.append(el("label", "field", copy.support));
+  root.append(el("label", "field", "# " + copy.support));
   chipRow(root, "support", Object.keys(labels().support), request.support);
 
   const crop = request.sensor === "apsc" ? 1.5 : request.sensor === "m43" ? 2 : 1;
   if ((state.gear.lenses || []).length) {
-    root.append(el("label", "field", copy.useLens));
+    root.append(el("label", "field", "# " + copy.useLens));
     const lensRow = el("div", "chips");
     const none = el("button", "chip" + (!request.lensID ? " on" : ""), copy.noLens);
     none.type = "button";
@@ -545,7 +564,7 @@ function renderSetup(root) {
     });
     root.append(lensRow);
   }
-  root.append(el("label", "field", copy.focal));
+  root.append(el("label", "field", "# " + copy.focal));
   const focal = el("div", "focal");
   const slider = document.createElement("input");
   slider.type = "range";
@@ -567,7 +586,7 @@ function renderSetup(root) {
   const equiv = el("p", "summary", copy.equiv(Math.round(request.focalLength * crop)));
   root.append(focal, equiv);
 
-  root.append(el("label", "field", copy.maxAperture));
+  root.append(el("label", "field", "# " + copy.maxAperture));
   const apertures = APERTURE_CHOICES.slice();
   if (!apertures.some((f) => Math.abs(f - request.maxAperture) < 0.05)) apertures.push(request.maxAperture);
   apertures.sort((a, b) => a - b);
@@ -581,21 +600,21 @@ function renderSetup(root) {
   });
   root.append(arow);
 
-  root.append(el("label", "field", copy.sensor));
+  root.append(el("label", "field", "# " + copy.sensor));
   chipRow(root, "sensor", Object.keys(labels().sensor), request.sensor);
-  root.append(el("label", "field", copy.stab));
+  root.append(el("label", "field", "# " + copy.stab));
   chipRow(root, "stabilization", Object.keys(labels().stabilization), request.stabilization);
 
-  const backlit = el("button", "chip" + (request.backlight ? " on" : ""), copy.backlight);
+  const backlit = el("button", "chip" + (request.backlight ? " on" : ""), bracketLabel(request.backlight, copy.backlight));
   backlit.type = "button";
   backlit.addEventListener("click", () => setRequest("backlight", !request.backlight));
   const wrap = el("div", "chips");
   wrap.append(backlit);
-  root.append(el("label", "field", copy.backlight), wrap);
+  root.append(el("label", "field", "# " + copy.backlight), wrap);
 
   if (!state.request.flash) state.request.flash = defaultFlash();
-  root.append(el("label", "field", copy.flash));
-  const flashToggle = el("button", "chip" + (state.request.flash.enabled ? " on" : ""), copy.flashOn);
+  root.append(el("label", "field", "# " + copy.flash));
+  const flashToggle = el("button", "chip" + (state.request.flash.enabled ? " on" : ""), bracketLabel(state.request.flash.enabled, copy.flashOn));
   flashToggle.type = "button";
   flashToggle.addEventListener("click", () => {
     state.request.flash.enabled = !state.request.flash.enabled;
@@ -640,13 +659,14 @@ function renderSetup(root) {
 function renderResult(root) {
   const copy = t();
   const rec = state.rec;
-  const back = el("button", "back", "‹ " + copy.back);
+  const back = el("button", "back", "< " + copy.back);
   back.type = "button";
   back.addEventListener("click", () => { state.screen = "setup"; render(true); });
   root.append(back);
   const heading = rec.variantTitle ? rec.sceneTitle + " · " + rec.variantTitle : rec.sceneTitle;
   root.append(el("h2", null, heading));
   root.append(el("p", "summary", rec.summary));
+  root.append(rule());
 
   const lcd = el("div", "lcd");
   const cells = [
@@ -666,10 +686,10 @@ function renderResult(root) {
     if (iso) root.append(el("p", "summary", iso.value));
   }
 
-  (rec.warnings || []).forEach((warning) => root.append(el("p", "warn", warning.message)));
+  (rec.warnings || []).forEach((warning) => root.append(el("p", "warn", "! " + warning.message)));
 
   if (rec.histogram && rec.histogram.length) {
-    root.append(el("div", "why", copy.histogram));
+    root.append(sectionHead(copy.histogram));
     const bars = el("div", "histo");
     rec.histogram.forEach((value) => {
       const bar = el("span");
@@ -679,15 +699,15 @@ function renderResult(root) {
     root.append(bars, el("p", "reason", copy.histogramNote));
   }
   if (rec.bracket) {
-    root.append(el("div", "why", copy.bracket));
+    root.append(sectionHead(copy.bracket));
     root.append(el("p", "bracket", rec.bracket.values.join("    ")));
     root.append(el("p", "reason", rec.bracket.reason));
   }
   if (rec.flash) {
-    root.append(el("div", "why", copy.flash));
+    root.append(sectionHead(copy.flash));
     root.append(el("p", "reason", rec.flash.summary));
   }
-  const save = el("button", "ghost save", state.savedFlash ? copy.saved : copy.saveFavorite);
+  const save = el("button", "ghost save", (state.savedFlash ? "[x] " : "[ ] ") + (state.savedFlash ? copy.saved : copy.saveFavorite));
   save.type = "button";
   save.addEventListener("click", () => {
     const name = rec.variantTitle ? rec.sceneTitle + " · " + rec.variantTitle : rec.sceneTitle;
@@ -703,7 +723,7 @@ function renderResult(root) {
   });
   root.append(save);
 
-  root.append(el("div", "why", copy.why));
+  root.append(sectionHead(copy.why));
   rec.parameters.forEach((item) => {
     const block = el("article", "param");
     const row = el("div", "row");
@@ -713,11 +733,11 @@ function renderResult(root) {
   });
 
   if (rec.tips.length) {
-    root.append(el("div", "why", copy.tips));
-    rec.tips.forEach((tip) => root.append(el("p", "tip", tip)));
+    root.append(sectionHead(copy.tips));
+    rec.tips.forEach((tip) => root.append(el("p", "tip", "- " + tip)));
   }
 
-  root.append(el("div", "why", copy.adjust));
+  root.append(sectionHead(copy.adjust));
   root.append(el("p", "reason", copy.adjustNote));
   const delta = Jingcan.adjust(rec.exposure, state.current, "iso", "none", false, null, rec.context, state.language);
   const stops = Math.abs(delta.brightnessDeltaStops) < 0.05
@@ -726,7 +746,7 @@ function renderResult(root) {
       ? copy.brighter(Jingcan.fmtStops(delta.brightnessDeltaStops))
       : copy.darker(Jingcan.fmtStops(-delta.brightnessDeltaStops));
   root.append(el("p", "delta", stops));
-  (state.trade && state.trade.warnings || []).forEach((warning) => root.append(el("p", "warn", warning)));
+  (state.trade && state.trade.warnings || []).forEach((warning) => root.append(el("p", "warn", "! " + warning)));
 
   const dials = el("div", "adjust");
   dial(dials, copy.aperture, copy.wider, copy.smaller, "aperture", "wider", "narrower");
@@ -734,12 +754,11 @@ function renderResult(root) {
   dial(dials, copy.iso, copy.higher, copy.lower, "iso", "higher", "lower");
   root.append(dials);
 
-  const keep = el("label", "toggle");
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.checked = state.keep;
-  box.addEventListener("change", () => { state.keep = box.checked; });
-  keep.append(box, document.createTextNode(copy.keep));
+  const keep = el("button", "chip" + (state.keep ? " on" : ""), bracketLabel(state.keep, copy.keep));
+  keep.type = "button";
+  keep.addEventListener("click", () => { state.keep = !state.keep; render(); });
+  const keepWrap = el("div", "chips");
+  keepWrap.append(keep);
   const comp = el("label", "toggle");
   comp.append(document.createTextNode(copy.compensate + " "));
   const select = el("select", "plain");
@@ -758,7 +777,7 @@ function renderResult(root) {
     state.trade = null;
     render();
   });
-  root.append(keep, comp, reset, el("p", "lead", copy.disclaimer));
+  root.append(keepWrap, comp, reset, el("p", "lead", copy.disclaimer));
 }
 
 function dial(parent, label, plus, minus, change, up, down) {
@@ -804,8 +823,8 @@ function renderGear(root) {
   const copy = t();
   const back = el("div", "sheet-back");
   const sheet = el("section", "sheet");
-  sheet.append(el("h3", null, copy.gearTitle), el("p", null, copy.gearNote));
-  sheet.append(el("label", "field", copy.sensor));
+  sheet.append(el("h3", null, "# " + copy.gearTitle), el("p", null, copy.gearNote), rule());
+  sheet.append(el("label", "field", "# " + copy.sensor));
   const sensors = el("div", "chips");
   Object.keys(labels().sensor).forEach((id) => {
     const button = el("button", "chip" + (state.gear.sensor === id ? " on" : ""), labels().sensor[id]);
@@ -814,7 +833,7 @@ function renderGear(root) {
     sensors.append(button);
   });
   sheet.append(sensors);
-  sheet.append(el("label", "field", copy.stab));
+  sheet.append(el("label", "field", "# " + copy.stab));
   const stabs = el("div", "chips");
   Object.keys(labels().stabilization).forEach((id) => {
     const button = el("button", "chip" + (state.gear.stabilization === id ? " on" : ""), labels().stabilization[id]);
@@ -824,7 +843,7 @@ function renderGear(root) {
   });
   sheet.append(stabs);
 
-  sheet.append(el("label", "field", copy.baseISO));
+  sheet.append(el("label", "field", "# " + copy.baseISO));
   const isos = el("div", "chips");
   [64, 100, 200, 400].forEach((iso) => {
     const button = el("button", "chip" + (state.gear.baseISO === iso ? " on" : ""), String(iso));
@@ -834,7 +853,7 @@ function renderGear(root) {
   });
   sheet.append(isos);
 
-  const measured = el("button", "chip" + (state.gear.stabilizationStops != null ? " on" : ""), copy.useMeasured);
+  const measured = el("button", "chip" + (state.gear.stabilizationStops != null ? " on" : ""), bracketLabel(state.gear.stabilizationStops != null, copy.useMeasured));
   measured.type = "button";
   measured.addEventListener("click", () => {
     state.gear.stabilizationStops = state.gear.stabilizationStops == null ? 3 : null;
@@ -842,14 +861,14 @@ function renderGear(root) {
   });
   const measuredWrap = el("div", "chips");
   measuredWrap.append(measured);
-  sheet.append(el("label", "field", copy.trustedStops), measuredWrap);
+  sheet.append(el("label", "field", "# " + copy.trustedStops), measuredWrap);
   if (state.gear.stabilizationStops != null) {
     sheet.append(gearStepper(copy.trustedStops, state.gear.stabilizationStops, 0, 8, 0.5, (value) => {
       state.gear.stabilizationStops = value;
     }));
   }
 
-  sheet.append(el("label", "field", copy.maxShutter));
+  sheet.append(el("label", "field", "# " + copy.maxShutter));
   const shutters = el("div", "chips");
   [["1/4000", 1 / 4000], ["1/8000", 1 / 8000]].forEach((item) => {
     const button = el("button", "chip" + (Math.abs(state.gear.maxShutter - item[1]) < 1e-9 ? " on" : ""), item[0]);
@@ -859,7 +878,7 @@ function renderGear(root) {
   });
   sheet.append(shutters);
 
-  sheet.append(el("label", "field", copy.syncSpeed));
+  sheet.append(el("label", "field", "# " + copy.syncSpeed));
   const syncs = el("div", "chips");
   [["1/160", 1 / 160], ["1/200", 1 / 200], ["1/250", 1 / 250]].forEach((item) => {
     const button = el("button", "chip" + (Math.abs(state.gear.syncSpeed - item[1]) < 1e-9 ? " on" : ""), item[0]);
@@ -869,7 +888,10 @@ function renderGear(root) {
   });
   sheet.append(syncs);
 
-  sheet.append(el("label", "field", copy.lenses));
+  sheet.append(el("label", "field", "# " + copy.lenses));
+  if (!(state.gear.lenses || []).length) {
+    sheet.append(el("p", "empty", "> " + (state.language === "en" ? "No saved lenses yet." : "还没有保存的镜头。")));
+  }
   (state.gear.lenses || []).forEach((lens) => {
     const row = el("div", "fav");
     row.append(el("span", "lens-line", lens.name + "  " + Math.round(lens.focalMin) + "–" + Math.round(lens.focalMax) + " mm"));
@@ -885,11 +907,7 @@ function renderGear(root) {
   if (!state.lensDraft) {
     state.lensDraft = { name: "", focalMin: 24, focalMax: 70, apertureWide: 2.8, apertureTele: 2.8 };
   }
-  const name = el("input", "search");
-  name.placeholder = copy.lensName;
-  name.value = state.lensDraft.name;
-  name.addEventListener("input", () => { state.lensDraft.name = name.value; });
-  sheet.append(name);
+  sheet.append(searchField(copy.lensName, state.lensDraft.name, (value) => { state.lensDraft.name = value; }));
   sheet.append(gearStepper(copy.wide + " mm", state.lensDraft.focalMin, 8, state.lensDraft.focalMax, 1, (value) => { state.lensDraft.focalMin = value; }));
   sheet.append(gearStepper(copy.tele + " mm", state.lensDraft.focalMax, state.lensDraft.focalMin, 800, 1, (value) => { state.lensDraft.focalMax = value; }));
   sheet.append(gearStepper(copy.wideAperture, state.lensDraft.apertureWide, 0.95, 8, 0.1, (value) => { state.lensDraft.apertureWide = value; }));

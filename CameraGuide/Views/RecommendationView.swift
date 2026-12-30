@@ -22,7 +22,7 @@ struct RecommendationView: View {
             language: store.language
         )
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 14) {
                 header(recommendation)
                 MeterPanel(
                     mode: recommendation.mode.letter,
@@ -34,7 +34,7 @@ struct RecommendationView: View {
                     autoISO: autoCaption(recommendation)
                 )
                 Text(recommendation.summary)
-                    .font(.footnote)
+                    .font(.terminal(.footnote))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 if !recommendation.warnings.isEmpty {
@@ -55,57 +55,56 @@ struct RecommendationView: View {
                     let name = recommendation.variantTitle.map { "\(recommendation.sceneTitle) · \($0)" } ?? recommendation.sceneTitle
                     store.saveFavorite(name: name, request: request)
                 }
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .foregroundStyle(Theme.amber)
+                .font(.terminal(.headline, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .overlay(Rectangle().stroke(Theme.line, lineWidth: 1))
+                .foregroundStyle(Theme.accent)
                 parameterList(recommendation)
                 if !recommendation.tips.isEmpty {
                     tips(recommendation.tips)
                 }
                 adjustSection(recommendation: recommendation, current: current, trade: trade)
                 Text(store.text(UICopy.disclaimer))
-                    .font(.caption)
+                    .font(.terminal(.caption))
                     .foregroundStyle(Theme.muted)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.bottom, 28)
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(recommendation.sceneTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Theme.background, for: .navigationBar)
     }
 
     private func histogram(_ recommendation: Recommendation) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(store.text(UICopy.histogram))
-                .font(.headline)
-                .foregroundStyle(Theme.ink)
+            SectionHead(title: store.text(UICopy.histogram))
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(Array(recommendation.histogram.enumerated()), id: \.offset) { _, value in
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(Theme.amber.opacity(0.85))
+                    Rectangle()
+                        .fill(Theme.accent.opacity(0.9))
                         .frame(height: max(4, 72 * value))
                 }
             }
+            .padding(6)
             .frame(maxWidth: .infinity, minHeight: 76, alignment: .bottom)
+            .background(Theme.inset)
+            .overlay(Rectangle().stroke(Theme.line, lineWidth: 1))
             Text(store.text(UICopy.histogramNote))
-                .font(.caption)
+                .font(.terminal(.caption))
                 .foregroundStyle(Theme.muted)
         }
     }
 
     private func bracketCard(_ bracket: BracketPlan) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(store.text(UICopy.bracket))
-                .font(.headline)
-                .foregroundStyle(Theme.ink)
+            SectionHead(title: store.text(UICopy.bracket))
             Text(bracket.values.joined(separator: "   "))
-                .font(.system(.title3, design: .rounded).weight(.semibold))
-                .foregroundStyle(Theme.amber)
+                .font(.terminal(.title3, weight: .semibold))
+                .foregroundStyle(Theme.accent)
             Text(bracket.reason)
-                .font(.footnote)
+                .font(.terminal(.footnote))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -114,12 +113,11 @@ struct RecommendationView: View {
         VStack(alignment: .leading, spacing: 4) {
             if let variant = recommendation.variantTitle {
                 Text(variant)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.amber)
+                    .font(.terminal(.subheadline, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
             }
-            Text(store.text(UICopy.why))
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Theme.ink)
+            SectionHead(title: store.text(UICopy.why))
+            TerminalRule()
         }
         .padding(.top, 4)
     }
@@ -139,14 +137,12 @@ struct RecommendationView: View {
     }
 
     private func parameterList(_ recommendation: Recommendation) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             ForEach(ParameterGroup.allCases, id: \.rawValue) { group in
                 let rows = recommendation.parameters.filter { $0.group == group }
                 if !rows.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(group.title.resolve(store.language))
-                            .font(.headline)
-                            .foregroundStyle(Theme.ink)
+                        SectionHead(title: group.title.resolve(store.language))
                         ForEach(rows) { row in
                             ReasonRow(title: row.title, value: row.value, reason: row.reason)
                         }
@@ -158,26 +154,23 @@ struct RecommendationView: View {
 
     private func tips(_ lines: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(store.text(UICopy.tips))
-                .font(.headline)
-                .foregroundStyle(Theme.ink)
-            VStack(alignment: .leading, spacing: 10) {
+            SectionHead(title: store.text(UICopy.tips))
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     HStack(alignment: .top, spacing: 8) {
-                        Circle()
-                            .fill(Theme.amber)
-                            .frame(width: 6, height: 6)
-                            .padding(.top, 6)
+                        Text("-")
+                            .font(.terminal(.footnote, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
                         Text(line)
-                            .font(.footnote)
+                            .font(.terminal(.footnote))
                             .foregroundStyle(Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            .padding(14)
+            .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .terminalCard()
         }
     }
 
@@ -187,11 +180,9 @@ struct RecommendationView: View {
         trade: ExposureTradeoff
     ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(store.text(UICopy.adjust))
-                .font(.headline)
-                .foregroundStyle(Theme.ink)
+            SectionHead(title: store.text(UICopy.adjust))
             Text(store.text(UICopy.adjustNote))
-                .font(.footnote)
+                .font(.terminal(.footnote))
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 12) {
@@ -220,14 +211,10 @@ struct RecommendationView: View {
                     increase: { edit(.iso, to: ExposureGrid.nextISO(after: current.iso, higher: true), recommendation: recommendation, current: current) }
                 )
             }
-            .padding(14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(12)
+            .terminalCard()
 
-            Toggle(isOn: $keepExposure) {
-                Text(store.text(UICopy.keepExposure))
-                    .foregroundStyle(Theme.ink)
-            }
-            .tint(Theme.amber)
+            BracketToggle(title: store.text(UICopy.keepExposure), isOn: $keepExposure)
 
             if keepExposure {
                 Picker(store.text(UICopy.compensateWith), selection: $compensate) {
@@ -239,8 +226,8 @@ struct RecommendationView: View {
             }
 
             Text(deltaText(trade.brightnessDeltaStops))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(abs(trade.brightnessDeltaStops) < 0.05 ? Theme.good : Theme.amber)
+                .font(.terminal(.subheadline, weight: .semibold))
+                .foregroundStyle(abs(trade.brightnessDeltaStops) < 0.05 ? Theme.good : Theme.accent)
 
             if let changed = draft, changed != recommendation.exposure {
                 ForEach(trade.warnings) { warning in
@@ -251,8 +238,9 @@ struct RecommendationView: View {
             Button(store.text(UICopy.reset)) {
                 draft = nil
             }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Theme.amber)
+            .font(.terminal(.subheadline, weight: .semibold))
+            .foregroundStyle(Theme.accent)
+            .frame(minHeight: 44)
         }
     }
 
